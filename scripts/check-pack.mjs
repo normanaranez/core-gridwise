@@ -18,7 +18,8 @@ try {
   const at = process.argv.indexOf('--published');
   const tarball = at === -1 ? packCore(dir) : `@gridwise/core@${process.argv[at + 1]}`;
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  run('npm', ['install', '--no-audit', '--no-fund', '--silent', tarball]);
+  // An empty cache: npm otherwise reuses a local tarball with the same hash and downloads nothing.
+  run('npm', ['install', '--cache', join(dir, '.npm-cache'), '--no-audit', '--no-fund', '--silent', tarball]);
 
   const installed = readFileSync(join(dir, 'node_modules/@gridwise/core/package.json'), 'utf8');
   if (/"(file|link|workspace|catalog):/.test(installed)) throw new Error('the packed manifest has a local dependency');
