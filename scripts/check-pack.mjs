@@ -2,7 +2,7 @@
 /**
  * Packs @gridwise/core and installs the tarball into an empty project, as npm users get it: the manifest holds no local
  * paths, plain Node can import it, the Excel writer stays lazy, and its types resolve under `bundler` and `nodenext`.
- * Run after `pnpm build`.
+ * Run after `pnpm build`. `--published <version>` checks the copy on npm instead.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(tmpdir(), 'core-pack-'));
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: dir, stdio: 'inherit' });
 try {
-  const tarball = packCore(dir);
+  const at = process.argv.indexOf('--published');
+  const tarball = at === -1 ? packCore(dir) : `@gridwise/core@${process.argv[at + 1]}`;
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
   run('npm', ['install', '--no-audit', '--no-fund', '--silent', tarball]);
 
