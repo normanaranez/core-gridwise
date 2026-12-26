@@ -58,6 +58,8 @@ export interface GridLocale {
   autosizeAll: string;
   sizeColumnsToFit: string;
   hideColumn: string;
+  renameColumn: string;
+  columnName: (column: string) => string;
   resetColumn: string;
   resetColumns: string;
   columnMenu: (column: string) => string;
@@ -260,6 +262,8 @@ export const en: GridLocale = {
   autosizeAll: 'Autosize all columns',
   sizeColumnsToFit: 'Size columns to fit',
   hideColumn: 'Hide column',
+  renameColumn: 'Rename column',
+  columnName: (column) => `New name for ${column}`,
   resetColumn: 'Reset this column',
   resetColumns: 'Reset columns',
   columnMenu: (column) => `${column} column menu`,

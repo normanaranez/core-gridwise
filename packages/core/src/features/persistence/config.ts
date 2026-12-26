@@ -146,6 +146,13 @@ export function sanitizeConfig(raw: unknown, defaults: ConfigDefaults): GridConf
     }
   }
 
+  const columnLabels: Record<string, string> = {};
+  if (isRecord(input.columnLabels)) {
+    for (const [id, label] of Object.entries(input.columnLabels)) {
+      if (known(id) && typeof label === 'string' && label.trim()) columnLabels[id] = label.trim();
+    }
+  }
+
   return {
     version: defaults.version,
     schemaVersion: SCHEMA.version,
@@ -157,6 +164,8 @@ export function sanitizeConfig(raw: unknown, defaults: ConfigDefaults): GridConf
     columnFilters,
     globalFilter: typeof input.globalFilter === 'string' ? input.globalFilter : '',
     alignment,
+    // Only when a column is renamed: a layout saved before renaming existed must stay equal to today's.
+    ...(Object.keys(columnLabels).length ? { columnLabels } : {}),
     grouping: isStringArray(input.grouping) ? input.grouping.filter(knownLeaf) : [],
     sidebarOpen: typeof input.sidebarOpen === 'boolean' ? input.sidebarOpen : defaults.sidebarOpen,
     density:

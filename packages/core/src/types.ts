@@ -73,6 +73,11 @@ export interface GridColumnMeta<TEditor = object> {
   filterOptions?: ReadonlyArray<string>;
   /** Set to `false` to stop users hiding the column. @default true */
   hideable?: boolean;
+  /**
+   * With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when
+   * it is your own component, whose content a new name replaces.
+   */
+  renamable?: boolean;
   /** Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. */
   lockPosition?: boolean;
   /** Set to `false` to leave the column out of CSV/Excel exports and copied rows. @default true */
@@ -165,6 +170,8 @@ export interface GridConfig {
   globalFilter: string;
   /** Column id → alignment the user chose. */
   alignment: Record<string, AlignmentConfig>;
+  /** Column id → the title the user gave it. Left out when no column is renamed. */
+  columnLabels?: Record<string, string>;
   /** Grouped column ids, outermost first. */
   grouping: string[];
   /** Whether the sidebar is open. */

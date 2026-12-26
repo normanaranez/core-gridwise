@@ -42,3 +42,5 @@ Rejected: running it on every push, which would make core's CI depend on four ot
 Rejected: `esm-env`, as Svelte uses: one more dependency for the same result.
 
 **D14 — Provenance is set with `PNPM_CONFIG_PROVENANCE`.** pnpm 12 ignores `NPM_CONFIG_PROVENANCE` and `publishConfig.provenance` without a message, so every `@gridwise/*` version up to 2026-12-26 was published without provenance. With the `PNPM_` name, a publish that can't be signed fails before it uploads. The workflows also check npm for the attestation afterwards, so a setting that is ignored again shows up as a failed run.
+
+**D15 — Renamed titles are `GridConfig.columnLabels`, optional and left out when empty** (user, 2026-12-26). Column ids never change, so sorting, filters and server requests aren't affected. The field needs no `SCHEMA` bump: a config without it is already valid, and an older grid drops it. Leaving it out when empty keeps views saved before the feature from showing as modified.

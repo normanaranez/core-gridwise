@@ -135,6 +135,17 @@ describe('sanitizeConfig', () => {
     expect(c.alignment).toEqual({ name: { headerAlign: 'right' }, age: { align: 'center' } });
   });
 
+  it('keeps renamed titles of known columns (groups included), trimmed, and drops the rest', () => {
+    const c = sanitizeConfig({ columnLabels: { age: '  Years ', name: 'Person', city: '   ', joined: 7, ghost: 'Boo' } }, defaults);
+    expect(c.columnLabels).toEqual({ age: 'Years', name: 'Person' });
+  });
+
+  it('leaves columnLabels out when no column is renamed, so older layouts stay equal', () => {
+    for (const columnLabels of [undefined, {}, { ghost: 'Boo' }, 'nope']) {
+      expect(sanitizeConfig({ columnLabels }, defaults)).not.toHaveProperty('columnLabels');
+    }
+  });
+
   it('keeps cell and header alignment as independent fields', () => {
     const c = sanitizeConfig({ alignment: { age: { align: 'left', headerAlign: 'right' } } }, defaults);
     expect(c.alignment.age).toEqual({ align: 'left', headerAlign: 'right' });
@@ -244,6 +255,7 @@ describe('configsEqual', () => {
     expect(configsEqual(base, { ...base, columnOrder: [...base.columnOrder].reverse() })).toBe(false);
     expect(configsEqual(base, { ...base, alignment: { age: { align: 'left' } } })).toBe(false);
     expect(configsEqual(base, { ...base, sorting: [{ id: 'age', desc: false }] })).toBe(false);
+    expect(configsEqual(base, { ...base, columnLabels: { age: 'Years' } })).toBe(false);
   });
 });
 

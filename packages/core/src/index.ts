@@ -22,6 +22,7 @@ export * from './features/hotkeys/hotkeys.js';
 export * from './features/i18n/locales/en.js';
 export * from './features/i18n/mergeLocale.js';
 export * from './features/infinite/isNearEnd.js';
+export * from './features/persistence/columnLabels.js';
 export * from './features/persistence/config.js';
 export * from './features/persistence/storageAdapters.js';
 export * from './features/persistence/views.js';
