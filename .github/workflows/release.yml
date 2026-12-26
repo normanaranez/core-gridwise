@@ -28,9 +28,15 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:pack
+      # Changesets tags with `git tag -m`, which needs an identity, and doesn't report when that fails.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       # Publishes the version in packages/core/package.json when npm doesn't have it yet, and tags it.
       - run: pnpm release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
-      - run: git push --tags
+      - run: |
+          version=$(node -p "require('./packages/core/package.json').version")
+          git ls-remote --exit-code --tags origin "refs/tags/@gridwise/core@$version" || git push origin "refs/tags/@gridwise/core@$version"
