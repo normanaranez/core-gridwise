@@ -1,0 +1,35 @@
+# Decisions
+
+Source commit: react-gridwise `aed373c` (`@gridwise/react` 4.7.1). Compared against vue-gridwise `f1723be`, svelte-gridwise `f116893` and angular-gridwise `f6e12e5`.
+
+**D1 — Core has its own framework-free types; the grid packages keep theirs.** `src/types.ts` copies the 23 types the moved functions use. `GridColumnMeta` takes the editor component as a type parameter. A type test in each package will require both declarations to be identical.
+Why: `types.ts` is each package's public API and the source of its docs tables, and mixes in `ReactNode`, `Snippet` and `TemplateRef`. Tried on all of `@gridwise/react`: it type-checks, and the public types and generated API docs come out the same.
+Rejected: re-exporting every type from core (rewrites the public type files of four packages); making everything generic (spreads type parameters through all signatures).
+
+**D2 — One entry plus `./export-excel`.** The grids `import()` the Excel export on first use. From a single entry it would join their eager bundle.
+Rejected: a subpath per module, which would make the file layout part of the contract.
+
+**D3 — Version 0.1.0; the grids depend on `^0.1.0`.** A core minor then never reaches users of the grids until those packages are updated and tested.
+Rejected: 1.0.0, where any core minor would be installed by users unannounced.
+
+**D4 — Files that depend on TanStack Table stay in the framework repos** (`features.ts`, `columns.ts`, `layout.ts`, `groupSelection.ts`, `toggleGroup.ts`, `useRowGrouping.ts`). The adapters pin `table-core` exactly (9.3.1 for React, Vue and Angular, 9.3.5 for Svelte), so one copy can't be guaranteed. Measured on 2026-12-26 with an app on `@tanstack/react-table` 9.3.1 and a package needing `table-core` `^9.3.1`:
+
+| | npm | pnpm |
+| --- | --- | --- |
+| as a dependency | one copy | **two** (9.3.1, 9.3.7) |
+| as a peer dependency | **two** (9.3.1, 9.3.8) | one copy |
+
+Also, `gridFeatures` carries `GridColumnMeta`, which holds each framework's editor type, so moving it would change inference for users' columns.
+
+**D5 — `CellSelectionBounds` is declared here.** `pastePlan.ts` and `useCellRange.ts` need only this four-number interface; importing it would bring TanStack back (D4).
+
+**D6 — Svelte will keep its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but Svelte's `warnOnce` is silent in production builds (its D43) and the others' isn't, because `process.env` doesn't exist in a browser. With core's version, Svelte users would start to see a warning in production.
+Rejected: changing core's check, which would change the other three.
+
+**D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` is in core but Angular must not use it yet: it lacks that fix, so its behaviour would change. Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
+
+**D8 — `write-excel-file` `^4.1.21`,** the highest of the four packages' ranges, so none goes back to an older version.
+
+**D9 — Relative imports end in `.js`.** Without it, the published types don't resolve under `nodenext`.
+
+**D10 — The framework repos wait for the npm release.** The user asked on 2026-12-26 that core be published and tested before any of them changes. React was tried locally first and put back.
