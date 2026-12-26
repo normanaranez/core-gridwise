@@ -175,6 +175,17 @@ export function sanitizeConfig(raw: unknown, defaults: ConfigDefaults): GridConf
   };
 }
 
+/**
+ * `current` with the fields of `partial`, which may be in an older grid format (a view, an import, or a config an app
+ * saved): it is upgraded before merging, or it would take the current `schemaVersion` and skip its migrations. A whole
+ * layout (it has a `version`) without `columnLabels` has no renamed columns, so the current names don't carry over.
+ */
+export function mergeConfig(current: GridConfig, partial: Partial<GridConfig>, defaults: ConfigDefaults): GridConfig {
+  const input = upgradeSchema(partial as Record<string, unknown>);
+  const base = input.version === undefined ? current : { ...current, columnLabels: undefined };
+  return sanitizeConfig({ ...base, ...input }, defaults);
+}
+
 export type MigrateFn = (config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>;
 
 /** Runs the consumer's `migrate` when a stored config is older than `version`. */

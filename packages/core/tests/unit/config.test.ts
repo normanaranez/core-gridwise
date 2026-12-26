@@ -2,6 +2,7 @@ import {
   CONFIG_VERSION,
   configsEqual,
   createDefaultConfig,
+  mergeConfig,
   migrateConfig,
   parseConfig,
   sanitizeConfig,
@@ -234,6 +235,29 @@ describe('stableStringify', () => {
     expect(stableStringify('a"b')).toBe(JSON.stringify('a"b'));
     expect(stableStringify(1.5)).toBe('1.5');
     expect(stableStringify(true)).toBe('true');
+  });
+});
+
+describe('mergeConfig', () => {
+  const defaults = makeDefaults();
+  const current = createDefaultConfig(defaults, { density: 'compact', columnLabels: { age: 'Years' } });
+
+  it('changes only the given fields', () => {
+    expect(mergeConfig(current, { sorting: [{ id: 'age', desc: true }] }, defaults)).toEqual({ ...current, sorting: [{ id: 'age', desc: true }] });
+  });
+
+  it('a whole layout without renamed titles restores them', () => {
+    expect(mergeConfig(current, createDefaultConfig(defaults), defaults)).toEqual(createDefaultConfig(defaults));
+  });
+
+  it("a whole layout's own titles replace the current ones", () => {
+    const view = createDefaultConfig(defaults, { columnLabels: { city: 'Town' } });
+    expect(mergeConfig(current, view, defaults).columnLabels).toEqual({ city: 'Town' });
+  });
+
+  it('upgrades an older format before merging', () => {
+    const old = { columnFilters: [{ id: 'age', value: { kind: 'number', op: 'gte', value: 1 } }] } as unknown as Partial<GridConfig>;
+    expect(mergeConfig(current, old, defaults).columnFilters[0]?.value).toMatchObject({ op: 'greaterThanOrEqual' });
   });
 });
 
