@@ -14,6 +14,7 @@ export * from './features/editing/pastePlan.js';
 export * from './features/export/buildExportTable.js';
 export * from './features/export/exportCsv.js';
 export * from './features/export/exportModel.js';
+export * from './features/fill/fillSeries.js';
 export * from './features/fill/planFill.js';
 export * from './features/filter/filterFns.js';
 export * from './features/grouping/aggregations.js';
