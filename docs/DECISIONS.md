@@ -23,8 +23,7 @@ Also, `gridFeatures` carries `GridColumnMeta`, which holds each framework's edit
 
 **D5 — `CellSelectionBounds` is declared here.** `pastePlan.ts` and `useCellRange.ts` need only this four-number interface; importing it would bring TanStack back (D4).
 
-**D6 — Svelte keeps its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but Svelte's `warnOnce` is silent in production builds (its D43) and the others' isn't, because `process.env` doesn't exist in a browser. With core's version, Svelte users would start to see a warning in production.
-Rejected: changing core's check, which would change the other three.
+**D6 — Svelte keeps its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but when they moved, Svelte's `warnOnce` was silent in production builds (its D43) and core's wasn't, so Svelte users would have started to see a warning in production. Since D13 both are silent, so these files can move to core later.
 
 **D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` is in core but Angular must not use it yet: it lacks that fix, so its behaviour would change. Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
 
@@ -38,3 +37,8 @@ Rejected: changing core's check, which would change the other three.
 Rejected: running it on every push, which would make core's CI depend on four other repos.
 
 **D12 — A port's own cases stay with the port.** Tests written as "for each preset" covered Vue's Element Plus theme too, so Vue keeps that test (`themePresets.test.ts`) although the shared presets are tested here. Svelte's markup check compares file by file with React, so the two moved files whose words look like class names are listed there as allowed differences.
+
+**D13 — `warnOnce` reads the literal `process.env.NODE_ENV`, in a `try`.** It read `NODE_ENV` through `globalThis.process`, which no bundler replaces and which doesn't exist in a browser, so React, Vue and Angular users saw development warnings in production. Bundlers replace the literal. Checked on 2026-12-26 with production and development builds from Vite 8, webpack, esbuild and the Angular CLI, and with the Vite and Angular dev servers. Unbundled in a browser, the read throws and the grid stays silent.
+Rejected: `esm-env`, as Svelte uses: one more dependency for the same result.
+
+**D14 — Provenance is set with `PNPM_CONFIG_PROVENANCE`.** pnpm 12 ignores `NPM_CONFIG_PROVENANCE` and `publishConfig.provenance` without a message, so every `@gridwise/*` version up to 2026-12-26 was published without provenance. With the `PNPM_` name, a publish that can't be signed fails before it uploads. The workflows also check npm for the attestation afterwards, so a setting that is ignored again shows up as a failed run.

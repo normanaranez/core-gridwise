@@ -1,8 +1,15 @@
 const warned = new Set<string>();
 
+declare const process: { env: { NODE_ENV?: string } };
+
+// Bundlers replace exactly `process.env.NODE_ENV`, so it must be written out in full: read any other way it is never
+// 'production' in a browser, where `process` doesn't exist. Unreplaced there, it throws, and we stay silent.
 const isDev = (): boolean => {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.NODE_ENV !== 'production';
+  try {
+    return process.env.NODE_ENV !== 'production';
+  } catch {
+    return false;
+  }
 };
 
 /** Logs `message` once per page load, in development only. */
