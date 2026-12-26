@@ -229,6 +229,31 @@ describe('aggregations', () => {
     expect(aggregations.count(big)).toBe(200_000);
   });
 
+  it('aggregate finds the earliest and latest date', () => {
+    const a = new Date(2024, 0, 5);
+    const b = new Date(2023, 5, 1);
+    expect(aggregate('min', [a, null, b, new Date(Number.NaN), 'x'])).toBe(b);
+    expect(aggregate('max', [a, null, b, new Date(Number.NaN), 'x'])).toBe(a);
+  });
+
+  it('aggregate reads ISO date strings, and returns them as they are', () => {
+    expect(aggregate('min', ['2024-03-10', '2024-03-02', 'later'])).toBe('2024-03-02');
+    expect(aggregate('max', ['2024-03-10', '2024-03-02', 'later'])).toBe('2024-03-10');
+    // By moment, not by text: 23:00-05:00 is after 01:00Z the next day.
+    expect(aggregate('max', ['2024-03-02T01:00:00Z', '2024-03-01T23:00:00-05:00'])).toBe('2024-03-01T23:00:00-05:00');
+  });
+
+  it('aggregate still prefers numbers, and is null without numbers or dates', () => {
+    expect(aggregate('min', [3, new Date(0), 2])).toBe(2);
+    expect(aggregate('min', ['a', null])).toBeNull();
+    expect(aggregate('sum', [new Date(0)])).toBe(0);
+  });
+
+  it('aggregate handles 200k dates', () => {
+    const dates = Array.from({ length: 200_000 }, (_, i) => new Date(i));
+    expect(aggregate('max', dates)).toBe(dates[199_999]);
+  });
+
   it('aggregate dispatches to a built-in or calls a custom function', () => {
     expect(aggregate('sum', [1, 2])).toBe(3);
     const custom = vi.fn((vs: unknown[]) => vs.join('|'));

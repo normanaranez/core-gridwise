@@ -1,3 +1,4 @@
+import { aggregate } from './aggregations.js';
 import type { GridColumnMeta, GroupResult } from '../../types.js';
 
 /**
@@ -134,7 +135,9 @@ export function combineAggregates(kind: GridColumnMeta['aggregation'], groups: G
     const v = g.aggregates?.[columnId];
     if (finite(v)) values.push({ v, count: g.count });
   }
-  if (!values.length) return undefined;
+  if (!values.length) {
+    return kind === 'min' || kind === 'max' ? (aggregate(kind, groups.map((g) => g.aggregates?.[columnId])) ?? undefined) : undefined;
+  }
   switch (kind) {
     case 'sum':
     case 'count':

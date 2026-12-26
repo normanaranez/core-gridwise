@@ -106,4 +106,12 @@ describe('serverGroups', () => {
     expect(combineAggregates(undefined, groups, 'v')).toBeUndefined();
     expect(combineAggregates('sum', [], 'v')).toBeUndefined();
   });
+
+  it('combineAggregates takes the earliest and latest date', () => {
+    const groups = ['2024-02-01', '2023-07-09', null].map((v, i) => ({ value: String(i), count: 1, aggregates: { v } })) as unknown as GroupResult[];
+    expect(combineAggregates('min', groups, 'v')).toBe('2023-07-09');
+    expect(combineAggregates('max', groups, 'v')).toBe('2024-02-01');
+    expect(combineAggregates('sum', groups, 'v')).toBeUndefined();
+    expect(combineAggregates('min', groups.slice(2), 'v')).toBeUndefined();
+  });
 });

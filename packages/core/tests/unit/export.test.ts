@@ -1,6 +1,6 @@
 import { toCsv, toCsvField, exportCsv } from '../../src/features/export/exportCsv';
 import { toExcelRows } from '../../src/features/export/exportExcel';
-import { buildExportHeaderRows, getCopyValue, getExportValue, type ExportLeaf } from '../../src/features/export/buildExportTable';
+import { buildExportHeaderRows, exportOnly, getCopyValue, getExportValue, type ExportLeaf } from '../../src/features/export/buildExportTable';
 import type { ExportTable } from '../../src/features/export/exportModel';
 
 const leaf = (id: string, ...groups: [string, string][]): ExportLeaf => ({
@@ -64,7 +64,7 @@ describe('toCsv', () => {
     columns: groupedLeaves.map((l) => ({ id: l.id, label: l.id, width: 100 })),
     rows: [
       ['Ada', 'Lovelace', 36, 'London', '1815-12-10'],
-      ['Grace', 'Hopper, RDML', 85, null, new Date('1906-12-09T00:00:00.000Z')],
+      ['Grace', 'Hopper, RDML', 85, null, new Date('1906-12-09T10:20:30.000Z')],
     ],
   };
 
@@ -74,7 +74,7 @@ describe('toCsv', () => {
         'Name,Name,Details,Details,',
         'FIRSTNAME,LASTNAME,AGE,CITY,JOINED',
         'Ada,Lovelace,36,London,1815-12-10',
-        'Grace,"Hopper, RDML",85,,1906-12-09T00:00:00.000Z',
+        'Grace,"Hopper, RDML",85,,1906-12-09T10:20:30.000Z',
       ].join('\r\n'),
     );
   });
@@ -210,7 +210,7 @@ describe('toExcelRows', () => {
   const table: ExportTable = {
     headerRows: buildExportHeaderRows(groupedLeaves),
     columns: [],
-    rows: [['Ada', null, 36, true, new Date('2024-01-01T00:00:00.000Z')]],
+    rows: [['Ada', null, 36, true, new Date(2024, 0, 1)]],
   };
 
   it('writes group headers as bold column-spanning cells padded with nulls', () => {
@@ -277,6 +277,19 @@ describe('getExportValue', () => {
 });
 
 describe('getCopyValue', () => {
+  it('uses exportValue first, as text', () => {
+    expect(getCopyValue(5, { n: 2 }, { exportValue: (v, r) => (v as number) * (r as { n: number }).n, valueFormatter: () => 'never' })).toBe('10');
+    expect(getCopyValue(5, {}, { exportValue: () => null })).toBe('');
+    expect(getCopyValue(5, {}, { exportValue: () => true })).toBe('true');
+    expect(getCopyValue(5, {}, { exportValue: () => new Date(2026, 2, 15) })).toBe('2026-03-15');
+  });
+
+  it('skips an exportValue made for files only', () => {
+    const meta = { exportValue: exportOnly((v: unknown) => `    ${String(v)}`) };
+    expect(getExportValue('a.pdf', {}, meta)).toBe('    a.pdf');
+    expect(getCopyValue('a.pdf', {}, meta)).toBe('a.pdf');
+  });
+
   it('uses valueFormatter first, even for null', () => {
     expect(getCopyValue(null, {}, { valueFormatter: () => 'n/a' })).toBe('n/a');
   });

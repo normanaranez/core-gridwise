@@ -1,9 +1,10 @@
+import { dateToText } from '../../core/dates.js';
 import type { ExportCellValue } from '../../types.js';
 import { downloadBlob, type ExportTable } from './exportModel.js';
 
 export function toCsvField(value: ExportCellValue | string): string {
   if (value === null || value === undefined) return '';
-  let text = value instanceof Date ? value.toISOString() : String(value);
+  let text = value instanceof Date ? dateToText(value) : String(value);
   // Spreadsheets run text starting with = + - @ (or a tab/CR) as a formula
   // ("CSV injection"); a leading apostrophe makes it plain text. Numbers are left alone.
   if (typeof value === 'string' && /^[=+\-@\t\r]/.test(value)) text = `'${text}`;

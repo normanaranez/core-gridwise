@@ -1,4 +1,5 @@
-import type { ExportCellValue, GridColumnMeta } from '../../types.js';
+import { localDay } from '../../core/dates.js';
+import type { BivariantFn, ExportCellValue, GridColumnMeta } from '../../types.js';
 import type { ExportHeaderCell } from './exportModel.js';
 
 export interface ExportLeaf {
@@ -44,11 +45,24 @@ export function getExportValue(value: unknown, row: unknown, meta: GridColumnMet
   return String(value);
 }
 
-/** Display value used for clipboard copy (always text, formatted). */
+type ExportValueFn = BivariantFn<[value: unknown, row: unknown], ExportCellValue>;
+const fileOnly = /* @__PURE__ */ new WeakSet<ExportValueFn>();
+
+/** Marks an `exportValue` as made for files, so that copying ignores it (the tree column's indentation). */
+export function exportOnly<TFn extends ExportValueFn>(fn: TFn): TFn {
+  fileOnly.add(fn);
+  return fn;
+}
+
+/** Text for the clipboard: `exportValue` wins, then `valueFormatter`, then the value itself. */
 export function getCopyValue(value: unknown, row: unknown, meta: GridColumnMeta | undefined): string {
-  if (meta?.valueFormatter) return meta.valueFormatter(value, row);
+  if (meta?.exportValue && !fileOnly.has(meta.exportValue)) return copyText(meta.exportValue(value, row));
+  return meta?.valueFormatter ? meta.valueFormatter(value, row) : copyText(value);
+}
+
+function copyText(value: unknown): string {
   if (value === null || value === undefined) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) return localDay(value);
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 }

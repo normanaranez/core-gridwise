@@ -1,10 +1,12 @@
+import { dateToText } from '../../core/dates.js';
+
 /**
  * Tab-separated values that paste cleanly into Excel and Google Sheets.
  * Fields containing tabs, newlines or quotes are quoted, with quotes doubled.
  */
 export function toTsvField(value: unknown): string {
   if (value === null || value === undefined) return '';
-  const text = value instanceof Date ? value.toISOString() : String(value);
+  const text = value instanceof Date ? dateToText(value) : String(value);
   return /[\t\n\r"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

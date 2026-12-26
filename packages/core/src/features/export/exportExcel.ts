@@ -2,11 +2,16 @@ import type { Cell, Row } from 'write-excel-file/browser';
 import type { ExportCellValue } from '../../types.js';
 import { downloadBlob, type ExportTable } from './exportModel.js';
 
+/** The writer reads a date's UTC parts, so give it one whose UTC parts are the local ones. */
+function asUtc(d: Date): Date {
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()));
+}
+
 function toCell(value: ExportCellValue): Cell {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') return { value, type: Number };
   if (typeof value === 'boolean') return { value, type: Boolean };
-  if (value instanceof Date) return { value, type: Date, format: 'yyyy-mm-dd' };
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : { value: asUtc(value), type: Date, format: 'yyyy-mm-dd' };
   return { value: String(value), type: String };
 }
 

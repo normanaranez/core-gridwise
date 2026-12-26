@@ -8,6 +8,7 @@ import {
   matchSet,
   matchText,
   toDayKey,
+  toSearchText,
   type DateFilterValue,
   type NumberFilterValue,
   type TextFilterValue,
@@ -307,6 +308,33 @@ describe('matchGlobal', () => {
     expect(matchGlobal(2024, '02')).toBe(true);
     expect(matchGlobal(null, 'a')).toBe(false);
     expect(matchGlobal(undefined, 'undefined')).toBe(false);
+  });
+});
+
+describe('accents in searches', () => {
+  it('finds a word with or without its accents', () => {
+    expect(matchGlobal('José Núñez', 'jose nunez')).toBe(true);
+    expect(matchGlobal('Jose', 'josé')).toBe(true);
+    expect(matchGlobal('Jose\u0301', 'jos\u00e9')).toBe(true);
+    expect(matchGlobal('ΑΘΉΝΑ', 'αθηνα')).toBe(true);
+    expect(matchGlobal('İstanbul', 'istanbul')).toBe(true);
+    expect(matchGlobal('José', 'joan')).toBe(false);
+  });
+
+  it('keeps marks that make another letter in other scripts', () => {
+    expect(matchGlobal('각', '가')).toBe(false); // Korean: a syllable isn't the start of another
+    expect(matchGlobal('が', 'か')).toBe(false); // Japanese: ga, ka
+    expect(matchGlobal('कि', 'की')).toBe(false); // Hindi vowel signs
+    expect(matchGlobal('서울 강남', '강남')).toBe(true);
+  });
+
+  it('toSearchText is lower case, without accents', () => {
+    expect(toSearchText('Crème BRÛLÉE')).toBe('creme brulee');
+    expect(toSearchText('plain Text 42')).toBe('plain text 42');
+  });
+
+  it('text filters still tell accents apart', () => {
+    expect(matchText('José', text('contains', 'jose'))).toBe(false);
   });
 });
 

@@ -214,9 +214,21 @@ export function isColumnFilterValue(v: unknown): v is ColumnFilterValue {
   return kind === 'text' || kind === 'number' || kind === 'date' || kind === 'set';
 }
 
-/** Case-insensitive "contains" across any value, used by the quick search. */
+/**
+ * Text in the form searches compare: lower case and without accents, so "jose" finds "José". Only the combining marks
+ * of Latin, Greek and Cyrillic are dropped; in other scripts a mark makes another letter. NFC puts the rest back
+ * together: Korean syllables would otherwise match by their first letters.
+ */
+export function toSearchText(text: string): string {
+  const lower = text.toLowerCase();
+  // oxlint-disable-next-line no-control-regex -- plain ASCII has no accents, and is most of what a search reads
+  if (/^[\x00-\x7f]*$/.test(lower)) return lower;
+  return lower.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+}
+
+/** "Contains" across any value, ignoring case and accents, used by the quick search. */
 export function matchGlobal(cellValue: unknown, search: string): boolean {
-  const needle = search.trim().toLowerCase();
+  const needle = toSearchText(search.trim());
   if (!needle) return true;
-  return toText(cellValue).toLowerCase().includes(needle);
+  return toSearchText(toText(cellValue)).includes(needle);
 }

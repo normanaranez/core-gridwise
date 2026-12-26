@@ -4,6 +4,7 @@
  */
 export * from './components/Sidebar/sidebarTabs.js';
 export * from './core/columnTree.js';
+export * from './core/dates.js';
 export * from './core/format.js';
 export * from './core/warnOnce.js';
 export * from './features/editing/editHistory.js';
