@@ -23,7 +23,7 @@ Also, `gridFeatures` carries `GridColumnMeta`, which holds each framework's edit
 
 **D5 — `CellSelectionBounds` is declared here.** `pastePlan.ts` and `useCellRange.ts` need only this four-number interface; importing it would bring TanStack back (D4).
 
-**D6 — Svelte will keep its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but Svelte's `warnOnce` is silent in production builds (its D43) and the others' isn't, because `process.env` doesn't exist in a browser. With core's version, Svelte users would start to see a warning in production.
+**D6 — Svelte keeps its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but Svelte's `warnOnce` is silent in production builds (its D43) and the others' isn't, because `process.env` doesn't exist in a browser. With core's version, Svelte users would start to see a warning in production.
 Rejected: changing core's check, which would change the other three.
 
 **D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` is in core but Angular must not use it yet: it lacks that fix, so its behaviour would change. Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
@@ -33,3 +33,8 @@ Rejected: changing core's check, which would change the other three.
 **D9 — Relative imports end in `.js`.** Without it, the published types don't resolve under `nodenext`.
 
 **D10 — The framework repos wait for the npm release.** The user asked on 2026-12-26 that core be published and tested before any of them changes. React was tried locally first and put back.
+
+**D11 — A manual workflow tests the grids (`grids.yml`).** It installs this commit's core in each grid repo through the same script people use locally, and runs that repo's checks. Browser tests are left out: they need each repo's Docker image, and run in that repo's own CI.
+Rejected: running it on every push, which would make core's CI depend on four other repos.
+
+**D12 — A port's own cases stay with the port.** Tests written as "for each preset" covered Vue's Element Plus theme too, so Vue keeps that test (`themePresets.test.ts`) although the shared presets are tested here. Svelte's markup check compares file by file with React, so the two moved files whose words look like class names are listed there as allowed differences.

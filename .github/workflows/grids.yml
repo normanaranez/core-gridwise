@@ -1,0 +1,73 @@
+name: Test the grids
+# Tests all four grid packages against this commit's core, before it is released. Runs only by hand, and publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch of the grid repos to test
+        default: master
+permissions:
+  contents: read
+jobs:
+  grid:
+    name: ${{ matrix.grid }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - grid: react
+            checks: |
+              pnpm lint
+              pnpm typecheck
+              pnpm build
+              pnpm test
+              pnpm --filter @gridwise/react size
+          - grid: vue
+            checks: |
+              pnpm check:drift
+              pnpm lint
+              pnpm typecheck
+              pnpm build
+              pnpm test
+              pnpm --filter @gridwise/vue size
+              pnpm --filter @gridwise/vue typecheck:dist
+          - grid: svelte
+            checks: |
+              pnpm check:drift
+              pnpm lint
+              pnpm typecheck
+              pnpm build
+              pnpm test
+              pnpm --filter @gridwise/svelte size
+          - grid: angular
+            checks: |
+              pnpm check:drift
+              pnpm lint
+              pnpm typecheck
+              pnpm build
+              pnpm test
+              pnpm size
+              pnpm check:pack
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: core-gridwise }
+      - uses: actions/checkout@v7
+        with:
+          repository: normanaranez/${{ matrix.grid }}-gridwise
+          ref: ${{ inputs.ref }}
+          path: ${{ matrix.grid }}-gridwise
+      # The drift checks read React's history at the commit each port pins.
+      - uses: actions/checkout@v7
+        if: matrix.grid != 'react'
+        with: { repository: normanaranez/react-gridwise, path: react-gridwise, fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: core-gridwise/package.json }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: pnpm install --frozen-lockfile
+        working-directory: core-gridwise
+      - run: node scripts/use-local-core.mjs ../${{ matrix.grid }}-gridwise
+        working-directory: core-gridwise
+      - run: ${{ matrix.checks }}
+        working-directory: ${{ matrix.grid }}-gridwise

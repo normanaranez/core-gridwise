@@ -24,8 +24,11 @@ node scripts/use-local-core.mjs ../react-gridwise --restore  # undo
 
 The first command changes `pnpm-workspace.yaml` and `pnpm-lock.yaml` in that repo. Never commit those changes.
 
+To test all four at once, push core and run the **Test the grids** workflow by hand (Actions → Test the grids → Run workflow). It runs each grid's checks against the pushed core, except the browser tests: run `pnpm test:e2e:docker` in a grid repo for those.
+
 ## Releasing
 
 1. Add a changeset with your change: `pnpm changeset`. While core is on `0.x`, use `minor` for anything that could break a grid package: they depend on `^0.y.0`, so a minor never reaches them without an update.
 2. Run `pnpm version-packages`, and commit the version and changelog.
-3. Run the **Release** workflow by hand (Actions → Release → Run workflow). Nothing is published on a push.
+3. Push, and check that **CI** and **Test the grids** pass.
+4. Run the **Release** workflow by hand (Actions → Release → Run workflow). Nothing is published on a push.
