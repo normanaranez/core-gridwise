@@ -1,0 +1,27 @@
+{
+  "name": "core-gridwise",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm --filter @gridwise/core build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test && pnpm test:scripts",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "lint": "oxlint packages scripts && node scripts/check-framework-free.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2"
+  }
+}

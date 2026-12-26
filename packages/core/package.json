@@ -1,0 +1,64 @@
+{
+  "name": "@gridwise/core",
+  "version": "0.1.0",
+  "description": "Framework-free logic shared by the GridWise data grids for React, Vue, Svelte and Angular",
+  "keywords": [
+    "gridwise",
+    "datagrid",
+    "data-grid",
+    "table",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normanaranez/core-gridwise.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/normanaranez/core-gridwise#readme",
+  "bugs": {
+    "url": "https://github.com/normanaranez/core-gridwise/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./export-excel": {
+      "types": "./dist/types/features/export/exportExcel.d.ts",
+      "import": "./dist/export-excel.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "cp ../../LICENSE ../../README.md ."
+  },
+  "dependencies": {
+    "write-excel-file": "^4.1.21"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
