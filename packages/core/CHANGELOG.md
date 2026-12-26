@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.4.0
+
+### Minor Changes
+
+- [`3126768`](https://github.com/normanaranez/core-gridwise/commit/3126768dc67b3316c3065f7116aefe4f8a1e0a92) Thanks [@normanaranez](https://github.com/normanaranez)! - `fillSeries` and `continueSeries` work out the next values when a fill continues a series of numbers or dates.
+
 ## 0.3.0
 
 ### Minor Changes
