@@ -23,7 +23,7 @@ Also, `gridFeatures` carries `GridColumnMeta`, which holds each framework's edit
 
 **D5 — `CellSelectionBounds` is declared here.** `pastePlan.ts` and `useCellRange.ts` need only this four-number interface; importing it would bring TanStack back (D4).
 
-**D6 — Svelte keeps its own `warnOnce.ts`, `config.ts` and `isViewModified`.** The text of `config.ts` is identical in all four repos, but when they moved, Svelte's `warnOnce` was silent in production builds (its D43) and core's wasn't, so Svelte users would have started to see a warning in production. Since D13 both are silent, so these files can move to core later.
+**D6 — Svelte kept its own `warnOnce.ts`, `config.ts` and `isViewModified` until core 0.1.1.** The text of `config.ts` is identical in all four repos, but when they moved, Svelte's `warnOnce` was silent in production builds (its D43) and core's wasn't, so Svelte users would have started to see a warning in production. Since D13 both are silent, and Svelte uses core's copies.
 
 **D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` is in core but Angular must not use it yet: it lacks that fix, so its behaviour would change. Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
 
