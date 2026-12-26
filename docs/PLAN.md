@@ -5,6 +5,7 @@
 | 0 | Audit and baseline of the four repos | Done |
 | 1 | This repo: code, tests, checks, workflows | Done |
 | — | Publish 0.1.0 to npm | Done (2026-12-26) |
+| — | Publish 0.1.1 to npm (no development warnings in production, provenance) | Done (2026-12-26) |
 | 2 | Switch React | Done on `refactor/gridwise-core` |
 | 3 | Switch Vue, then Svelte, then Angular | Done on `refactor/gridwise-core` |
 | 4 | Move TanStack-dependent files | Not doing it: D4 |
