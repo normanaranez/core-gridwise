@@ -28,7 +28,7 @@ const MARK = '# local @gridwise/core (scripts/use-local-core.mjs in core-gridwis
 
 const withoutOverride = (text) => {
   const at = text.indexOf(`\n${MARK}`);
-  return at === -1 ? text : text.slice(0, at + 1);
+  return at === -1 ? text : text.slice(0, at);
 };
 
 const before = withoutOverride(readFileSync(workspaceFile, 'utf8'));
