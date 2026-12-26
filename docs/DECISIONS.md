@@ -25,7 +25,7 @@ Also, `gridFeatures` carries `GridColumnMeta`, which holds each framework's edit
 
 **D6 — Svelte kept its own `warnOnce.ts`, `config.ts` and `isViewModified` until core 0.1.1.** The text of `config.ts` is identical in all four repos, but when they moved, Svelte's `warnOnce` was silent in production builds (its D43) and core's wasn't, so Svelte users would have started to see a warning in production. Since D13 both are silent, and Svelte uses core's copies.
 
-**D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` is in core but Angular must not use it yet: it lacks that fix, so its behaviour would change. Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
+**D7 — Also moved, identical in all four repos:** `mergeLocale`, `resolveSidebarTabs`, `serializeViews`, `parseViews`, the navigation key tables, and all of `theme/tokens.ts`. `innerWidth` was in core before Angular had that fix; Angular uses it since its port of React's size and fit changes (2026-12-26). Vue keeps its `presets/index.ts`, which adds an Element Plus theme.
 
 **D8 — `write-excel-file` `^4.1.21`,** the highest of the four packages' ranges, so none goes back to an older version.
 
