@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-free logic shared by the GridWise data grids for React, Vue, Svelte and Angular",
   "keywords": [
     "gridwise",

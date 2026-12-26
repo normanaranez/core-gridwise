@@ -1,5 +1,15 @@
 # @gridwise/core
 
+## 0.3.0
+
+### Minor Changes
+
+- [`b7dd672`](https://github.com/normanaranez/core-gridwise/commit/b7dd6722470d150bcaec594199d2a3bd9430c3de) Thanks [@normanaranez](https://github.com/normanaranez)! - - Copied and exported dates keep the day the grid shows. East of UTC they were a day early.
+  - Copying uses `meta.exportValue`; `exportOnly` marks one that is only for files.
+  - `matchGlobal` ignores accents; `toSearchText` does the same for other searches.
+  - `aggregate` and `combineAggregates` find the earliest and latest date with `min` and `max`.
+  - An invalid date is copied and exported as a blank instead of failing.
+
 ## 0.2.0
 
 ### Minor Changes
