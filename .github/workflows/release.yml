@@ -36,7 +36,12 @@ jobs:
       - run: pnpm release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: 'true'
+          # Not NPM_CONFIG_PROVENANCE: pnpm ignores it and publishes without provenance.
+          PNPM_CONFIG_PROVENANCE: 'true'
       - run: |
           version=$(node -p "require('./packages/core/package.json').version")
           git ls-remote --exit-code --tags origin "refs/tags/@gridwise/core@$version" || git push origin "refs/tags/@gridwise/core@$version"
+      # npm needs a few minutes before it serves a new version's provenance.
+      - run: |
+          version=$(node -p "require('./packages/core/package.json').version")
+          curl -fsS -o /dev/null --retry 20 --retry-delay 30 --retry-all-errors "https://registry.npmjs.org/-/npm/v1/attestations/@gridwise%2fcore@$version"
