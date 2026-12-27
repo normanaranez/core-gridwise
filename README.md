@@ -13,6 +13,10 @@ The framework-free logic behind the GridWise data grids: filtering, tree data, s
 
 Its exports are internal to those packages and can change in any minor release. Everything meant for apps is exported by the grid packages.
 
+## Priority support and custom features
+
+**Need priority support or a custom feature? [Contact me](mailto:araneznorman12@gmail.com?subject=GridWise)** and say what you need and by when.
+
 ## License
 
 MIT
