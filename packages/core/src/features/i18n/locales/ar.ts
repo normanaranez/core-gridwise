@@ -96,6 +96,7 @@ export const ar: GridLocale = {
   filterJoin: 'الجمع بين الشروط',
   filterRemoveCondition: 'إزالة الشرط',
   filterConditionNumber: (number) => `الشرط ${n(number)}`,
+  filterJoined: (first, word, second) => `${first} ${word}${word === 'و' ? '' : ' '}${second}`,
   apply: 'تطبيق',
   reset: 'إعادة ضبط',
   selectRow: 'تحديد الصف',

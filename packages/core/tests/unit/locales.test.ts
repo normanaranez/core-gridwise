@@ -13,7 +13,13 @@ const SAME: Record<string, string[]> = {
 };
 
 /** Texts with values that are rightly the same as in English. */
-const SAME_CALLS: Record<string, string[]> = { fr: ['filterConditionNumber'] };
+const SAME_CALLS: Record<string, string[]> = {
+  de: ['filterJoined'],
+  fr: ['filterConditionNumber', 'filterJoined'],
+  es: ['filterJoined'],
+  ja: ['filterJoined'],
+  ar: ['filterJoined'],
+};
 
 /** Every function in the locale with arguments that must show up in its text. */
 const CALLS: { [K in keyof GridLocale as GridLocale[K] extends (...args: never[]) => string ? K : never]: Parameters<Extract<GridLocale[K], (...args: never[]) => string>>[] } = {
@@ -39,6 +45,7 @@ const CALLS: { [K in keyof GridLocale as GridLocale[K] extends (...args: never[]
   detailPanel: [[7]],
   groupRowCount: [[7]],
   filterConditionNumber: [[2]],
+  filterJoined: [['Xy', 'Qu', 'Zw']],
   selectionAverage: [['Xy']],
   selectionCount: [[7]],
   selectionMin: [['Xy']],
@@ -127,6 +134,28 @@ test('one is singular; in French, so is zero', () => {
   expect(fr.cellsFilled(1)).toBe('1 cellule remplie');
   expect(fr.rowsCount(0, undefined)).toBe('0 ligne');
   expect(fr.rowsCount(2, undefined)).toBe('2 lignes');
+});
+
+test('joined conditions read as in English in most languages', () => {
+  expect(en.filterJoined('> 10', 'and', '< 50')).toBe('> 10 and < 50');
+  expect(de.filterJoined('Heute', 'oder', 'Leer')).toBe('Heute oder Leer');
+});
+
+test('Spanish says "u" before an o sound and "e" before an i sound', () => {
+  expect(es.filterJoined('Vacío', 'o', 'Hoy')).toBe('Vacío u Hoy');
+  expect(es.filterJoined('Hoy', 'o', 'Vacío')).toBe('Hoy o Vacío');
+  expect(es.filterJoined('< 5', 'o', '8 – 10')).toBe('< 5 u 8 – 10');
+  expect(es.filterJoined('< 5', 'o', '11 – 12')).toBe('< 5 u 11 – 12');
+  expect(es.filterJoined('< 5', 'o', '110 – 120')).toBe('< 5 o 110 – 120');
+  expect(es.filterJoined('Hoy', 'y', 'igual a “x”')).toBe('Hoy e igual a “x”');
+  expect(es.filterJoined('Hoy', 'y', 'hielo')).toBe('Hoy y hielo');
+  // An app's own word stays as it is.
+  expect(es.filterJoined('Vacío', 'o bien', 'Hoy')).toBe('Vacío o bien Hoy');
+});
+
+test('Arabic writes "and" together with the next word', () => {
+  expect(ar.filterJoined('> 10', 'و', 'فارغ')).toBe('> 10 وفارغ');
+  expect(ar.filterJoined('> 10', 'أو', 'فارغ')).toBe('> 10 أو فارغ');
 });
 
 test('own texts go over a ready-made language', () => {

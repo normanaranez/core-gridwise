@@ -101,6 +101,8 @@ export interface GridLocale {
   filterRemoveCondition: string;
   /** Names each condition after the first one, from 2. */
   filterConditionNumber: (number: number) => string;
+  /** Two conditions in one text, for a chip. `word` is `filterAnd` or `filterOr` in lower case. */
+  filterJoined: (first: string, word: string, second: string) => string;
   apply: string;
   reset: string;
 
@@ -334,6 +336,7 @@ export const en: GridLocale = {
   filterJoin: 'Combine conditions',
   filterRemoveCondition: 'Remove condition',
   filterConditionNumber: (number) => `Condition ${number}`,
+  filterJoined: (first, word, second) => `${first} ${word} ${second}`,
   apply: 'Apply',
   reset: 'Reset',
 
