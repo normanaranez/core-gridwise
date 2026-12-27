@@ -89,6 +89,13 @@ filterConditions?: 1 | 2;
 
 It only controls whether the UI **offers** another condition. A filter that already has `more` (from a saved view, `initialConfig` or `setColumnFilter`) is always applied, described and editable, whatever the option says. Otherwise a view saved with the option on would filter by something nobody can see. It is a prop of `<DataGrid>` only; the headless hooks don't need it.
 
+### Columns with their own `filterFn`
+
+An app's `filterFn` gets the raw filter value and doesn't know `more`, so the grid would show two conditions and apply one. Therefore:
+
+- The editor doesn't offer a second condition on a column with its own `filterFn` when the grid filters on the client. With server filtering or tree data the function isn't used, so there the column is like any other.
+- If code or a saved view sets `more` on such a column anyway, it is passed to the function as it is, and shown. The docs say that a custom function must handle `more`, for example by calling `matchFilter`.
+
 ## UI (all four grids)
 
 ```
@@ -116,7 +123,8 @@ Today the editor shows only what is in the config, and an empty filter isn't sto
 - The draft holds every block and the join, complete or not. Each change updates the draft, then sends `normalizeFilter(draft)` to `setColumnFilter`, but only if that differs from the current filter.
 - If the first condition is emptied, the second one filters alone, and the blocks stay where they are while the user types. Opened again, the editor shows the remaining condition first.
 - The draft is replaced when the filter changes from elsewhere: undo, a view, a chip's ✕, "Clear filter", code. It is not replaced by the editor's own change coming back.
-- Closing the popup drops whatever is unfinished.
+- Closing the popup drops whatever is unfinished. In the sidebar, collapsing the column's section or leaving the Filters tab does.
+- **Sidebar sections stay open while they are edited.** Today a section is open exactly while its column is filtered, so emptying the only value would close it in the middle of an edit. Instead, a section starts open when its column is filtered, opens when a filter arrives, and after that only the user closes it.
 
 ### Elsewhere in the grid
 
@@ -142,7 +150,7 @@ The docs must say plainly, next to the option: **turn it on for a server grid on
 
 ## Order of work
 
-1. **Fix the lost op in all four grids**, with the draft for one condition. No core change, so it is its own patch PR in each grid. Vue and Angular bind the menu differently, and may show the chosen op while filtering by the default one: write the failing test first in each grid.
+1. **Fix the lost op in all four grids**, with the draft for one condition and the sidebar sections that stay open. No core change, so it is its own patch PR in each grid. Vue and Angular bind the menu differently, and may show the chosen op while filtering by the default one: write the failing test first in each grid.
 2. **Core:** the format, `normalizeFilter`, matching, `sanitizeConfig`, texts, decision D23. Minor version.
 3. **Grids:** option, editor, chips, floating row, docs, parity docs, on the linked local core. Minor version.
 
@@ -151,7 +159,7 @@ All of it goes to `develop`. The grids' PRs for step 3 can't pass CI until the n
 ## Tests
 
 - **Core:** *and*/*or* for each kind; blanks; incomplete conditions in each position; malformed `more`; three conditions; `normalizeFilter` returns the same object for one-condition filters; a config round trip; every matcher honours `more`.
-- **Each grid:** op chosen before value, in both blocks; the second block appears only with the option, or with a filter that has `more`; removing and emptying each block; undo; applying a view while the popup is open; the chip; the floating row doesn't erase a condition; `fetchPage` never gets an incomplete condition; without the option, `onFilterChange` gets exactly what it gets today.
+- **Each grid:** op chosen before value, in both blocks; the second block appears only with the option, or with a filter that has `more`; removing and emptying each block; undo; applying a view while the popup is open; the chip; the floating row doesn't erase a condition; a column with its own `filterFn` isn't offered a second one; a sidebar section stays open when its value is emptied, and drops its draft when collapsed; `fetchPage` never gets an incomplete condition; without the option, `onFilterChange` gets exactly what it gets today.
 - **Browser:** two conditions set from the header popup, in one light and one right-to-left page; axe on the open popup.
 
 ## Left to the builder
