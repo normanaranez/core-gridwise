@@ -64,3 +64,10 @@ Rejected: a separate entry point per language (one more import path to document 
 
 **D22 — The selection summary counts data, not totals** (user, 2026-12-27). `summarizeSelection` skips group rows and a tree parent's aggregated cell, because the cells they add up may be selected too. Blank cells aren't counted, text is counted but not summed, and `min`/`max` fall back to dates, with numbers winning (D19). Values keep their column's format while they all come from one column, and are plain numbers otherwise. Sums are rounded to 15 significant digits, as in Excel, so 0.1 + 0.2 shows 0.3.
 Rejected: `aggregate` per kind, which needs every value in an array and passes over it five times; adding `count` of numbers and a choice of figures, until someone asks.
+
+**D23 — More conditions extend today's filter, in `join` and `more`** (user, 2026-12-27; design in `superpowers/specs/2026-12-27-two-condition-filters-design.md`). A filter with one condition stays exactly as it was, so saved views, server requests and existing types don't change, and `SCHEMA` needs no bump. The cost: a server that doesn't know `more` applies only the first condition, without an error.
+- One `join` for all conditions, so three of them are never ambiguous.
+- Matching skips unfinished conditions: with "or", one that matches everything would let every row through.
+- `normalizeFilter` runs wherever a filter enters the config. `sanitizeConfig` uses it only for values with `join` or `more`, and passes everything else through as before.
+- In a filter with `more`, every condition needs a known op and a value of the right type, and a date that can be read. A malformed one is skipped, because one that matches everything would defeat "or". A filter with one condition keeps its old, looser rules.
+Rejected: a new kind, `{ kind: 'multi' }` (breaks apps that switch over every kind, and older grids would show every row); two filters for one column id (every part of the grids expects one).

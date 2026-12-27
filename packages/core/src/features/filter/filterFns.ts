@@ -4,6 +4,9 @@
  * tested, and so servers can mirror the same semantics.
  */
 
+/** How the conditions of one filter are joined. */
+export type FilterJoin = 'and' | 'or';
+
 export type TextFilterOp =
   | 'contains'
   | 'notContains'
@@ -13,10 +16,17 @@ export type TextFilterOp =
   | 'blank'
   | 'notBlank';
 
-export interface TextFilterValue {
-  kind: 'text';
+export interface TextFilterCondition {
   op: TextFilterOp;
   value?: string;
+}
+
+export interface TextFilterValue extends TextFilterCondition {
+  kind: 'text';
+  /** How the conditions are joined. Only with `more`. */
+  join?: FilterJoin;
+  /** Conditions after the first one. */
+  more?: TextFilterCondition[];
 }
 
 export type NumberFilterOp =
@@ -30,21 +40,35 @@ export type NumberFilterOp =
   | 'blank'
   | 'notBlank';
 
-export interface NumberFilterValue {
-  kind: 'number';
+export interface NumberFilterCondition {
   op: NumberFilterOp;
   value?: number;
   valueTo?: number;
 }
 
+export interface NumberFilterValue extends NumberFilterCondition {
+  kind: 'number';
+  /** How the conditions are joined. Only with `more`. */
+  join?: FilterJoin;
+  /** Conditions after the first one. */
+  more?: NumberFilterCondition[];
+}
+
 export type DateFilterOp = 'on' | 'before' | 'after' | 'between' | 'today' | 'last7Days' | 'thisMonth' | 'blank' | 'notBlank';
 
-export interface DateFilterValue {
-  kind: 'date';
+export interface DateFilterCondition {
   op: DateFilterOp;
   /** ISO date string `YYYY-MM-DD`. */
   value?: string;
   valueTo?: string;
+}
+
+export interface DateFilterValue extends DateFilterCondition {
+  kind: 'date';
+  /** How the conditions are joined. Only with `more`. */
+  join?: FilterJoin;
+  /** Conditions after the first one. */
+  more?: DateFilterCondition[];
 }
 
 export interface SetFilterValue {
@@ -53,6 +77,55 @@ export interface SetFilterValue {
 }
 
 export type ColumnFilterValue = TextFilterValue | NumberFilterValue | DateFilterValue | SetFilterValue;
+
+type JoinedFilterValue = Exclude<ColumnFilterValue, SetFilterValue>;
+type FilterCondition<T extends JoinedFilterValue> = Omit<T, 'kind' | 'join' | 'more'>;
+
+/** Every op, so that a stored condition can be checked; `false` marks the ones that need no value. */
+const NEEDS_VALUE: { [K in JoinedFilterValue['kind']]: Record<Extract<JoinedFilterValue, { kind: K }>['op'], boolean> } = {
+  text: { contains: true, notContains: true, equals: true, startsWith: true, endsWith: true, blank: false, notBlank: false },
+  number: {
+    equals: true,
+    notEquals: true,
+    lessThan: true,
+    lessThanOrEqual: true,
+    greaterThan: true,
+    greaterThanOrEqual: true,
+    between: true,
+    blank: false,
+    notBlank: false,
+  },
+  date: { on: true, before: true, after: true, between: true, today: false, last7Days: false, thisMonth: false, blank: false, notBlank: false },
+};
+
+/** Whether a condition of a filter with `more`, which may come from storage, is finished: a known op and a usable value. */
+function isFinished(kind: JoinedFilterValue['kind'], condition: unknown): boolean {
+  if (typeof condition !== 'object' || condition === null) return false;
+  const { op, value } = condition as { op?: unknown; value?: unknown };
+  const ops: Record<string, boolean> = NEEDS_VALUE[kind];
+  if (typeof op !== 'string' || !Object.hasOwn(ops, op)) return false;
+  if (!ops[op]) return true;
+  if (kind === 'number') return typeof value === 'number' && !Number.isNaN(value);
+  // A date that can't be read matches everything, which would defeat "or".
+  return typeof value === 'string' && value !== '' && (kind === 'text' || toDayKey(value) !== null);
+}
+
+/** The finished conditions, in order. */
+function finishedConditions<T extends JoinedFilterValue>(filter: T): FilterCondition<T>[] {
+  // Alone, a condition keeps the looser rule it has always had.
+  if (filter.more === undefined) return isFirstEmpty(filter) ? [] : [filter];
+  const more: unknown[] = Array.isArray(filter.more) ? filter.more : [];
+  return [filter, ...more].filter((c) => isFinished(filter.kind, c)) as FilterCondition<T>[];
+}
+
+/** Tests every finished condition. Without one, the filter matches everything. */
+function matchConditions<T extends JoinedFilterValue>(filter: T, test: (condition: FilterCondition<T>) => boolean): boolean {
+  // Most filters have one condition, and this runs for every cell.
+  if (filter.more === undefined) return test(filter);
+  const conditions = finishedConditions(filter);
+  if (conditions.length === 0) return true;
+  return filter.join === 'or' ? conditions.some(test) : conditions.every(test);
+}
 
 const isBlank = (v: unknown): boolean => v === null || v === undefined || v === '';
 
@@ -63,6 +136,10 @@ export const toText = (v: unknown): string => {
 };
 
 export function matchText(cellValue: unknown, filter: TextFilterValue): boolean {
+  return matchConditions(filter, (condition) => matchTextCondition(cellValue, condition));
+}
+
+function matchTextCondition(cellValue: unknown, filter: TextFilterCondition): boolean {
   if (filter.op === 'blank') return isBlank(cellValue);
   if (filter.op === 'notBlank') return !isBlank(cellValue);
   const needle = (filter.value ?? '').toLowerCase();
@@ -92,6 +169,10 @@ const toNumber = (v: unknown): number | null => {
 };
 
 export function matchNumber(cellValue: unknown, filter: NumberFilterValue): boolean {
+  return matchConditions(filter, (condition) => matchNumberCondition(cellValue, condition));
+}
+
+function matchNumberCondition(cellValue: unknown, filter: NumberFilterCondition): boolean {
   const n = toNumber(cellValue);
   const op = filter.op;
   if (op === 'blank') return n === null;
@@ -114,7 +195,8 @@ export function matchNumber(cellValue: unknown, filter: NumberFilterValue): bool
       return n >= a;
     case 'between': {
       const b = filter.valueTo;
-      if (b === undefined || Number.isNaN(b)) return n >= a;
+      // `null` is what NaN becomes in JSON.
+      if (typeof b !== 'number' || Number.isNaN(b)) return n >= a;
       return n >= Math.min(a, b) && n <= Math.max(a, b);
     }
     default:
@@ -137,6 +219,10 @@ export function toDayKey(v: unknown): string | null {
 }
 
 export function matchDate(cellValue: unknown, filter: DateFilterValue, now: Date = new Date()): boolean {
+  return matchConditions(filter, (condition) => matchDateCondition(cellValue, condition, now));
+}
+
+function matchDateCondition(cellValue: unknown, filter: DateFilterCondition, now: Date): boolean {
   const day = toDayKey(cellValue);
   const today = toDayKey(now) as string;
   switch (filter.op) {
@@ -193,9 +279,8 @@ export function matchFilter(cellValue: unknown, filter: ColumnFilterValue): bool
   }
 }
 
-/** True when the filter value no longer constrains anything and can be removed. */
-export function isFilterEmpty(filter: unknown): boolean {
-  if (!isColumnFilterValue(filter)) return true;
+/** Whether a filter's only condition is unfinished: it needs a value and has none. */
+function isFirstEmpty(filter: JoinedFilterValue): boolean {
   switch (filter.kind) {
     case 'text':
       return filter.op !== 'blank' && filter.op !== 'notBlank' && !filter.value;
@@ -203,9 +288,36 @@ export function isFilterEmpty(filter: unknown): boolean {
       return filter.op !== 'blank' && filter.op !== 'notBlank' && (filter.value === undefined || Number.isNaN(filter.value));
     case 'date':
       return !['today', 'last7Days', 'thisMonth', 'blank', 'notBlank'].includes(filter.op) && !filter.value;
-    case 'set':
-      return false;
   }
+}
+
+/** True when the filter value no longer constrains anything and can be removed. */
+export function isFilterEmpty(filter: unknown): boolean {
+  if (!isColumnFilterValue(filter)) return true;
+  return filter.kind !== 'set' && finishedConditions(filter).length === 0;
+}
+
+/**
+ * The filter with its finished conditions only, as the grid stores it: the next one takes the place of an unfinished
+ * first one, `join` and `more` are there only for two or more, and an unknown `join` becomes `'and'`. Returns the same
+ * object when there is nothing to change, and undefined when no condition is finished.
+ */
+export function normalizeFilter(filter: ColumnFilterValue): ColumnFilterValue | undefined {
+  if (!isColumnFilterValue(filter)) return undefined;
+  if (filter.kind === 'set') return filter;
+  const [first, ...more] = finishedConditions(filter);
+  if (!first) return undefined;
+  const join: FilterJoin = filter.join === 'or' ? 'or' : 'and';
+  const clean = more.length ? filter.join === join && filter.more?.length === more.length : !('join' in filter) && !('more' in filter);
+  if (first === filter && clean) return filter;
+  const { op, value, valueTo } = first as NumberFilterCondition;
+  return {
+    kind: filter.kind,
+    op,
+    ...(value === undefined ? {} : { value }),
+    ...(valueTo === undefined ? {} : { valueTo }),
+    ...(more.length ? { join, more } : {}),
+  } as ColumnFilterValue;
 }
 
 export function isColumnFilterValue(v: unknown): v is ColumnFilterValue {

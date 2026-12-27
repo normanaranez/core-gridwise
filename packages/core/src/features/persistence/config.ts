@@ -1,6 +1,7 @@
 import { normalizeOrder, type ColumnNode, getLeafIds, flattenTree } from '../../core/columnTree.js';
 import type { AlignmentConfig, Density, FilterItem, GridConfig, SortItem } from '../../types.js';
 import { warnOnce } from '../../core/warnOnce.js';
+import { isColumnFilterValue, normalizeFilter } from '../filter/filterFns.js';
 
 export const CONFIG_VERSION = 1;
 
@@ -131,7 +132,12 @@ export function sanitizeConfig(raw: unknown, defaults: ConfigDefaults): GridConf
   const columnFilters: FilterItem[] = Array.isArray(input.columnFilters)
     ? input.columnFilters
         .filter((f): f is FilterItem => isRecord(f) && typeof f.id === 'string' && known(f.id) && 'value' in f)
-        .map((f) => ({ id: f.id, value: f.value }))
+        .flatMap((f) => {
+          // Only filters with several conditions are cleaned up; any other value, a custom filter's included, stays as is.
+          const joined = isColumnFilterValue(f.value) && ('join' in f.value || 'more' in f.value);
+          const value = joined ? normalizeFilter(f.value) : f.value;
+          return joined && !value ? [] : [{ id: f.id, value: value as FilterItem['value'] }];
+        })
     : [];
 
   const alignment: Record<string, AlignmentConfig> = {};
