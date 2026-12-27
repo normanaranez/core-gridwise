@@ -37,7 +37,7 @@ describe.each(['Asia/Manila', 'Europe/Berlin', 'UTC', 'America/New_York', 'Pacif
     const [row] = toExcelRows({ headerRows: [], columns: [], rows: [[new Date(2026, 2, 15), new Date(2026, 2, 15, 13, 45)]] }, false);
     expect(row).toEqual([
       { value: new Date('2026-03-15T00:00:00.000Z'), type: Date, format: 'yyyy-mm-dd' },
-      { value: new Date('2026-03-15T13:45:00.000Z'), type: Date, format: 'yyyy-mm-dd' },
+      { value: new Date('2026-03-15T13:45:00.000Z'), type: Date, format: 'yyyy-mm-dd hh:mm' },
     ]);
   });
 });
