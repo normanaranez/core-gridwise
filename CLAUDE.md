@@ -2,7 +2,7 @@
 
 How to work in this repo. `CONTRIBUTING.md` is the human guide; this file adds the rules an agent needs.
 
-`@gridwise/core` holds the framework-free logic shared by `@gridwise/react`, `@gridwise/vue`, `@gridwise/svelte` and `@gridwise/angular`, which live in sibling repos (`../react-gridwise`, …). Code is in `packages/core/src`, in the folders react-gridwise used. Default branch: `master`; work happens on `develop` (see [Branches and releases](#branches-and-releases)).
+`@gridwise/core` holds the framework-free logic shared by `@gridwise/react`, `@gridwise/vue`, `@gridwise/svelte` and `@gridwise/angular`, which live in sibling repos (`../react-gridwise`, …). Code is in `packages/core/src`, in the folders react-gridwise used. Default branch: `master`.
 
 ## Rules
 
@@ -19,17 +19,12 @@ How to work in this repo. `CONTRIBUTING.md` is the human guide; this file adds t
 
 ## Branches and releases
 
-Features and fixes collect on `develop`. `master` is what is released (user, 2026-12-27).
-
-- **Branch from `develop`** for every feature and fix, and open the PR into `develop`.
-- **Release core whenever `develop` has unreleased changes to published code, without asking each time** (user, 2026-12-27: "always release it when has new changes so the four repo can pickup the latest"). This is for core only: the grids still wait for the user to say "release". Changes to docs, tests or CI alone need no release.
-- **To release**, open one PR from `develop` into `master`:
-  1. On an up-to-date `develop` with green CI, run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages` and commit the result as `chore: version packages`. It uses up the changesets, so the PR carries the version bump and the changelog.
-  2. The PR lists all unreleased changes and the expected next version.
-  3. Once CI and **Test the grids** are green, or a grid's failure is explained and comes from the grid's side, merge it **with a merge commit, not a squash**, so that the individual commits are kept. `master` asks for another person's approval, so this takes `gh pr merge --merge --admin`.
-  4. Until it is merged, merge nothing else into `develop`. If something must go in, run step 1 again and update the PR.
-- **Merging doesn't publish.** Afterwards, start the Release workflow by hand on `master`. A grid can use new core code only once it is on npm, so core is released first.
-- **After the release**, check that npm has the new version, then merge `master` back into `develop` and push, so that they stay in sync.
+- **Branch from `master` and open the PR into `master`.** There is no `develop` step (user, 2026-12-27).
+- **Before a PR is merged, everything has been tested:** every check in the definition of done and the browser tests ran on the final code, and CI is green. A failure is fixed or explained to the user first, never waved through.
+- **Release core whenever `master` has unreleased changes to published code, without asking each time** (user, 2026-12-27: "always release it when has new changes so the four repo can pickup the latest"). This is for core only. Changes to docs, tests or CI alone need no release.
+- **To release:** run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages`, commit the result as `chore: version packages` and take it into `master` with a PR, or with the PR of the change itself. Once that is merged, start the Release workflow by hand on `master`, and check that npm has the new version. Merging alone doesn't publish.
+- **Test the grids first**, with `scripts/use-local-core.mjs` or the **Test the grids** workflow. A grid can use new core code only once it is on npm, so core is released before the grids.
+- `master` asks for another person's approval, so merging takes `gh pr merge --admin`.
 
 ## Definition of done
 
