@@ -12,6 +12,9 @@ const SAME: Record<string, string[]> = {
   ar: [],
 };
 
+/** Texts with values that are rightly the same as in English. */
+const SAME_CALLS: Record<string, string[]> = { fr: ['filterConditionNumber'] };
+
 /** Every function in the locale with arguments that must show up in its text. */
 const CALLS: { [K in keyof GridLocale as GridLocale[K] extends (...args: never[]) => string ? K : never]: Parameters<Extract<GridLocale[K], (...args: never[]) => string>>[] } = {
   rowsCount: [[7, undefined], [7, 9]],
@@ -35,6 +38,7 @@ const CALLS: { [K in keyof GridLocale as GridLocale[K] extends (...args: never[]
   rowDragCancel: [['Xy']],
   detailPanel: [[7]],
   groupRowCount: [[7]],
+  filterConditionNumber: [[2]],
   selectionAverage: [['Xy']],
   selectionCount: [[7]],
   selectionMin: [['Xy']],
@@ -90,7 +94,7 @@ describe.each(Object.entries(locales))('%s', (name, locale) => {
           expect(text, `${fn}(${args.join()})`).toContain(typeof arg === 'number' ? number(arg) : String(arg));
         }
         expect(text).not.toMatch(/undefined|NaN|\bbefore\b|\binside\b/);
-        if (!['groupRowCount', 'pageRange', 'pageStatus'].includes(fn)) expect(text, fn).not.toBe(call(en, fn, args));
+        if (!['groupRowCount', 'pageRange', 'pageStatus', ...(SAME_CALLS[name] ?? [])].includes(fn)) expect(text, fn).not.toBe(call(en, fn, args));
       }
     }
   });
