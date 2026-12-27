@@ -1,6 +1,6 @@
 # Two-condition filters: design
 
-Status: draft, waiting for the user's approval. Covers `@gridwise/core` and the React, Vue, Svelte and Angular grids.
+Status: approved by the user, 2026-12-27. Covers `@gridwise/core` and the React, Vue, Svelte and Angular grids.
 
 ## Why
 
