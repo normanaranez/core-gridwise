@@ -55,3 +55,9 @@ Rejected: `esm-env`, as Svelte uses: one more dependency for the same result.
 
 **D20 — A fill continues only an even series, and only when the grid asks for it** (user, 2026-12-26). The grids' `fillHandle` keeps copying with `true`; `'series'` continues. A series needs two or more numbers, `Date`s or `YYYY-MM-DD` strings with the same step all the way; anything else repeats, as before. Numbers are rounded to the values' own decimals. Dates try months first (the same day of the month, or all month ends), then calendar days, then the exact time between them, so a change of clocks doesn't shift a day.
 Rejected: a trend line through uneven values, as Excel draws (it writes numbers nobody typed); counting up from a single cell (Excel does it for dates but not for numbers, which is hard to predict); text with a number at its end ("Task 1"), until someone asks.
+
+**D21 — Ready-made languages are plain named exports** (user, 2026-12-27). `de`, `fr`, `es`, `ja` and `ar` sit next to `en`, and the grids re-export them, so `locale={de}` is all an app writes and bundlers drop the ones it doesn't import. A test requires every text in every language, so a new string can't ship untranslated.
+- Arabic counts read "label: number": the noun would otherwise need six forms. It uses `ar-EG`, whose digits don't depend on the browser's version as plain `ar`'s do, and says "start" and "end" for left and right, because left columns sit on the right in a right-to-left grid.
+- The texts for dragging columns were hard-coded in English in each grid; they are now locale strings with the same English wording.
+- The translations were written by an AI and not yet checked by native speakers.
+Rejected: a separate entry point per language (one more import path to document in four packages, for no smaller bundle).

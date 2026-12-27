@@ -205,6 +205,24 @@ export interface GridLocale {
   groupChipDropped: (label: string, position: number, total: number) => string;
   groupChipRemoved: (label: string) => string;
   groupChipCancelled: (label: string) => string;
+  /** Screen readers call a column header that can be dragged this (`aria-roledescription`). */
+  columnHeaderRoleDescription: string;
+  /** The same for a column in the sidebar's list. */
+  columnItemRoleDescription: string;
+  /** Read when a column gets focus: how to move it with the keyboard. */
+  columnDragInstructions: string;
+  columnDragPickedUp: (column: string) => string;
+  /** `target` is the column it would be dropped at. */
+  columnDragOver: (column: string, target: string) => string;
+  columnDragOverGroupPanel: (column: string) => string;
+  columnDragOutsideGroup: (column: string) => string;
+  columnDragNoTarget: (column: string) => string;
+  columnDropped: (column: string, target: string) => string;
+  columnDroppedOnGroupPanel: (column: string) => string;
+  /** Read when a column is let go where it can't be dropped. */
+  columnDropCancelled: string;
+  /** Read after Escape. */
+  columnDragCancelled: (column: string) => string;
 }
 
 export const en: GridLocale = {
@@ -416,4 +434,17 @@ export const en: GridLocale = {
   groupChipDropped: (label, position, total) => `Row group ${label} dropped at position ${position} of ${total}.`,
   groupChipRemoved: (label) => `Removed row group ${label}.`,
   groupChipCancelled: (label) => `Moving row group ${label} was cancelled.`,
+  columnHeaderRoleDescription: 'sortable column header',
+  columnItemRoleDescription: 'sortable',
+  columnDragInstructions:
+    'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.',
+  columnDragPickedUp: (column) => `Picked up column ${column}.`,
+  columnDragOver: (column, target) => `Column ${column} is over ${target}.`,
+  columnDragOverGroupPanel: (column) => `Column ${column} is over the group-by panel.`,
+  columnDragOutsideGroup: (column) => `Column ${column} cannot move outside its group.`,
+  columnDragNoTarget: (column) => `Column ${column} is no longer over a drop target.`,
+  columnDropped: (column, target) => `Dropped column ${column} at ${target}.`,
+  columnDroppedOnGroupPanel: (column) => `Dropped column ${column} on the group-by panel.`,
+  columnDropCancelled: 'Drop cancelled.',
+  columnDragCancelled: (column) => `Moving column ${column} was cancelled.`,
 };
