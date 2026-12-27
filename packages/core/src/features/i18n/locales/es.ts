@@ -5,6 +5,13 @@ const rows = (count: number) => `${n(count)} ${count === 1 ? 'fila' : 'filas'}`;
 const cells = (count: number) => `${n(count)} ${count === 1 ? 'celda' : 'celdas'}`;
 const WHERE = { before: 'antes de', after: 'después de', inside: 'dentro de' };
 
+/** "O" is "u" before an o sound (also 8 and 11, "ocho" and "once"), and "y" is "e" before an i sound. */
+const joinWord = (word: string, next: string) => {
+  if (word === 'o' && /^(h?[oó]|8|11(?!\d))/i.test(next)) return 'u';
+  if (word === 'y' && /^h?[ií](?!e)/i.test(next)) return 'e';
+  return word;
+};
+
 /** Spanish. */
 export const es: GridLocale = {
   code: 'es-ES',
@@ -95,6 +102,7 @@ export const es: GridLocale = {
   filterJoin: 'Combinar condiciones',
   filterRemoveCondition: 'Quitar la condición',
   filterConditionNumber: (number) => `Condición ${n(number)}`,
+  filterJoined: (first, word, second) => `${first} ${joinWord(word, second)} ${second}`,
   apply: 'Aplicar',
   reset: 'Restablecer',
   selectRow: 'Seleccionar la fila',

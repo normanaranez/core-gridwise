@@ -96,6 +96,7 @@ export const fr: GridLocale = {
   filterJoin: 'Combiner les conditions',
   filterRemoveCondition: 'Supprimer la condition',
   filterConditionNumber: (number) => `Condition ${n(number)}`,
+  filterJoined: (first, word, second) => `${first} ${word} ${second}`,
   apply: 'Appliquer',
   reset: 'Réinitialiser',
   selectRow: 'Sélectionner la ligne',

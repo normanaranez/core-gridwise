@@ -93,6 +93,7 @@ export const ja: GridLocale = {
   filterJoin: '条件の組み合わせ',
   filterRemoveCondition: '条件を削除',
   filterConditionNumber: (number) => `条件 ${n(number)}`,
+  filterJoined: (first, word, second) => `${first} ${word} ${second}`,
   apply: '適用',
   reset: 'リセット',
   selectRow: '行を選択',

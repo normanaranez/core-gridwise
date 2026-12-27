@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.8.0
+
+### Minor Changes
+
+- [#4](https://github.com/normanaranez/core-gridwise/pull/4) [`3587c2b`](https://github.com/normanaranez/core-gridwise/commit/3587c2b453f88a0f61009b4941c5316a95a5607c) Thanks [@normanaranez](https://github.com/normanaranez)! - New locale text `filterJoined`, which puts two filter conditions in one text. Spanish now says "u" before "hoy", and Arabic writes "and" together with the next word.
+
 ## 0.7.0
 
 ### Minor Changes
