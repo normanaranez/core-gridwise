@@ -23,7 +23,7 @@ export const aggregations: Readonly<Record<AggregationKind, (values: readonly un
 };
 
 /** The moment of a `Date` or an ISO date string (a day without a time is a local day, as cells show it), else NaN. */
-function toTime(v: unknown): number {
+export function toTime(v: unknown): number {
   if (v instanceof Date) return v.getTime();
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(v)) return Number.NaN;
   return new Date(v.length === 10 ? `${v}T00:00:00` : v).getTime();

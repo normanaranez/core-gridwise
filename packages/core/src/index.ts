@@ -34,6 +34,7 @@ export * from './features/persistence/config.js';
 export * from './features/persistence/storageAdapters.js';
 export * from './features/persistence/views.js';
 export * from './features/range/clipboard.js';
+export * from './features/range/selectionSummary.js';
 export * from './features/range/useCellRange.js';
 export * from './features/resize/innerWidth.js';
 export * from './features/rowDrag/dropSlots.js';

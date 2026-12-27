@@ -164,6 +164,12 @@ export interface GridLocale {
   groupPanelPlaceholder: string;
   total: string;
   groupRowCount: (count: number) => string;
+  /** The selection summary's texts (`showSelectionSummary`). `value` is already formatted. */
+  selectionAverage: (value: string) => string;
+  selectionCount: (count: number) => string;
+  selectionMin: (value: string) => string;
+  selectionMax: (value: string) => string;
+  selectionSum: (value: string) => string;
   /** Label of the group holding blank values. */
   groupBlank: string;
   /** Shown when a server group's rows or subgroups fail to load. */
@@ -406,6 +412,11 @@ export const en: GridLocale = {
   groupPanelPlaceholder: 'Drag a column header here to group by it',
   total: 'Total',
   groupRowCount: (count) => `(${count.toLocaleString('en-US')})`,
+  selectionAverage: (value) => `Average: ${value}`,
+  selectionCount: (count) => `Count: ${count.toLocaleString('en-US')}`,
+  selectionMin: (value) => `Min: ${value}`,
+  selectionMax: (value) => `Max: ${value}`,
+  selectionSum: (value) => `Sum: ${value}`,
   groupBlank: '(Blank)',
   groupLoadError: "Couldn't load this group.",
   copy: 'Copy',

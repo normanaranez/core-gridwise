@@ -61,3 +61,6 @@ Rejected: a trend line through uneven values, as Excel draws (it writes numbers 
 - The texts for dragging columns were hard-coded in English in each grid; they are now locale strings with the same English wording.
 - The translations were written by an AI and not yet checked by native speakers.
 Rejected: a separate entry point per language (one more import path to document in four packages, for no smaller bundle).
+
+**D22 — The selection summary counts data, not totals** (user, 2026-12-27). `summarizeSelection` skips group rows and a tree parent's aggregated cell, because the cells they add up may be selected too. Blank cells aren't counted, text is counted but not summed, and `min`/`max` fall back to dates, with numbers winning (D19). Values keep their column's format while they all come from one column, and are plain numbers otherwise. Sums are rounded to 15 significant digits, as in Excel, so 0.1 + 0.2 shows 0.3.
+Rejected: `aggregate` per kind, which needs every value in an array and passes over it five times; adding `count` of numbers and a choice of figures, until someone asks.
