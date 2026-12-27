@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.5.0
+
+### Minor Changes
+
+- [`a3ab895`](https://github.com/normanaranez/core-gridwise/commit/a3ab8950e754f1862d3d1597297901f961b89da3) Thanks [@normanaranez](https://github.com/normanaranez)! - Ready-made texts in German, French, Spanish, Japanese and Arabic (`de`, `fr`, `es`, `ja`, `ar`). The locale also has the screen-reader texts for dragging columns, which were fixed in English.
+
 ## 0.4.0
 
 ### Minor Changes
