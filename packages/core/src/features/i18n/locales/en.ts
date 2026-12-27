@@ -92,6 +92,15 @@ export interface GridLocale {
   filterOperator: string;
   filterSearchValues: string;
   filterSelectAll: string;
+  /** Joins two conditions of a column filter: both must match. Chips show it in lower case. */
+  filterAnd: string;
+  /** Joins two conditions of a column filter: one must match. Chips show it in lower case. */
+  filterOr: string;
+  /** Names the choice between "And" and "Or". */
+  filterJoin: string;
+  filterRemoveCondition: string;
+  /** Names each condition after the first one, from 2. */
+  filterConditionNumber: (number: number) => string;
   apply: string;
   reset: string;
 
@@ -320,6 +329,11 @@ export const en: GridLocale = {
   filterOperator: 'Condition',
   filterSearchValues: 'Search values…',
   filterSelectAll: '(Select all)',
+  filterAnd: 'And',
+  filterOr: 'Or',
+  filterJoin: 'Combine conditions',
+  filterRemoveCondition: 'Remove condition',
+  filterConditionNumber: (number) => `Condition ${number}`,
   apply: 'Apply',
   reset: 'Reset',
 
