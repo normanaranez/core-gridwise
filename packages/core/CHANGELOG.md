@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.9.0
+
+### Minor Changes
+
+- [#5](https://github.com/normanaranez/core-gridwise/pull/5) [`8a7eb2b`](https://github.com/normanaranez/core-gridwise/commit/8a7eb2b89369e7fb1237f5b82d3b926921b71c27) Thanks [@normanaranez](https://github.com/normanaranez)! - Six more date filters that need no value: `yesterday`, `last30Days`, `lastMonth`, `thisQuarter`, `thisYear` and `lastYear`, with texts in all six languages. New `DateFilterPreset` type, and `datePresets`, `dateFilterOps`, `dateOpNeedsValue` and `dateFilterTexts` for the grids' editors.
+
 ## 0.8.0
 
 ### Minor Changes
