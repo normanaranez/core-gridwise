@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.6.0
+
+### Minor Changes
+
+- [`a120de8`](https://github.com/normanaranez/core-gridwise/commit/a120de80bbd8f779da356b9fc5ee18a979c4766d) Thanks [@normanaranez](https://github.com/normanaranez)! - `summarizeSelection` and `selectionSummaryTexts`: the average, count, minimum, maximum and sum of the selected cells, with their texts in all six languages.
+
 ## 0.5.0
 
 ### Minor Changes
