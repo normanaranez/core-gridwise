@@ -69,5 +69,5 @@ Rejected: `aggregate` per kind, which needs every value in an array and passes o
 - One `join` for all conditions, so three of them are never ambiguous.
 - Matching skips unfinished conditions: with "or", one that matches everything would let every row through.
 - `normalizeFilter` runs wherever a filter enters the config. `sanitizeConfig` uses it only for values with `join` or `more`, and passes everything else through as before.
-- Entries of `more` are checked more strictly than the first condition (a known op, a value of the right type), because they are new and may come from storage. The first keeps its old rules.
+- In a filter with `more`, every condition needs a known op and a value of the right type, and a date that can be read. A malformed one is skipped, because one that matches everything would defeat "or". A filter with one condition keeps its old, looser rules.
 Rejected: a new kind, `{ kind: 'multi' }` (breaks apps that switch over every kind, and older grids would show every row); two filters for one column id (every part of the grids expects one).

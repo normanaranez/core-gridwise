@@ -98,20 +98,24 @@ const NEEDS_VALUE: { [K in JoinedFilterValue['kind']]: Record<Extract<JoinedFilt
   date: { on: true, before: true, after: true, between: true, today: false, last7Days: false, thisMonth: false, blank: false, notBlank: false },
 };
 
-/** Whether an entry of `more`, which may come from storage, is a finished condition for its kind. */
+/** Whether a condition of a filter with `more`, which may come from storage, is finished: a known op and a usable value. */
 function isFinished(kind: JoinedFilterValue['kind'], condition: unknown): boolean {
   if (typeof condition !== 'object' || condition === null) return false;
   const { op, value } = condition as { op?: unknown; value?: unknown };
   const ops: Record<string, boolean> = NEEDS_VALUE[kind];
   if (typeof op !== 'string' || !Object.hasOwn(ops, op)) return false;
   if (!ops[op]) return true;
-  return kind === 'number' ? typeof value === 'number' && !Number.isNaN(value) : typeof value === 'string' && value !== '';
+  if (kind === 'number') return typeof value === 'number' && !Number.isNaN(value);
+  // A date that can't be read matches everything, which would defeat "or".
+  return typeof value === 'string' && value !== '' && (kind === 'text' || toDayKey(value) !== null);
 }
 
 /** The finished conditions, in order. */
 function finishedConditions<T extends JoinedFilterValue>(filter: T): FilterCondition<T>[] {
+  // Alone, a condition keeps the looser rule it has always had.
+  if (filter.more === undefined) return isFirstEmpty(filter) ? [] : [filter];
   const more: unknown[] = Array.isArray(filter.more) ? filter.more : [];
-  return [...(isFirstEmpty(filter) ? [] : [filter]), ...more.filter((c) => isFinished(filter.kind, c))] as FilterCondition<T>[];
+  return [filter, ...more].filter((c) => isFinished(filter.kind, c)) as FilterCondition<T>[];
 }
 
 /** Tests every finished condition. Without one, the filter matches everything. */
@@ -191,7 +195,8 @@ function matchNumberCondition(cellValue: unknown, filter: NumberFilterCondition)
       return n >= a;
     case 'between': {
       const b = filter.valueTo;
-      if (b === undefined || Number.isNaN(b)) return n >= a;
+      // `null` is what NaN becomes in JSON.
+      if (typeof b !== 'number' || Number.isNaN(b)) return n >= a;
       return n >= Math.min(a, b) && n <= Math.max(a, b);
     }
     default:
@@ -274,7 +279,7 @@ export function matchFilter(cellValue: unknown, filter: ColumnFilterValue): bool
   }
 }
 
-/** Whether the first condition is unfinished: it needs a value and has none. */
+/** Whether a filter's only condition is unfinished: it needs a value and has none. */
 function isFirstEmpty(filter: JoinedFilterValue): boolean {
   switch (filter.kind) {
     case 'text':

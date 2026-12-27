@@ -99,6 +99,36 @@ describe('filters with several conditions', () => {
     expect(matchFilter('2024-01-01', stored({ kind: 'date', op: 'on', value: '2024-01-01', join: 'and', more: [{ op: 'on', value: 5 }] }))).toBe(true);
   });
 
+  it('skips a date that cannot be read, in any place', () => {
+    const good = { op: 'on', value: '2024-01-01' } as const;
+    const bad = { op: 'on', value: 'garbage' } as const;
+    for (const filter of [{ kind: 'date', ...good, join: 'or', more: [bad] }, { kind: 'date', ...bad, join: 'or', more: [good] }] as DateFilterValue[]) {
+      expect(['2024-01-01', '2024-05-05', null].filter((d) => matchDate(d, filter))).toEqual(['2024-01-01']);
+      expect(normalizeFilter(filter)).toStrictEqual({ kind: 'date', ...good });
+    }
+  });
+
+  it.each([
+    ['an unknown op', { op: 'foo', value: 1 }],
+    ['no op', { value: 1 }],
+    ['a null value', { op: 'greaterThan', value: null }],
+  ])('skips a malformed first condition when there are more: %s', (_, first) => {
+    const filter = stored({ kind: 'number', ...first, join: 'or', more: [{ op: 'greaterThan', value: 50 }] });
+    expect([1, 60, null].filter((n) => matchFilter(n, filter))).toEqual([60]);
+    expect(normalizeFilter(filter)).toStrictEqual({ kind: 'number', op: 'greaterThan', value: 50 });
+  });
+
+  it('a first text condition whose value is not text does not throw when there are more', () => {
+    expect(matchFilter('abc', stored({ kind: 'text', op: 'contains', value: 5, join: 'or', more: [{ op: 'contains', value: 'a' }] }))).toBe(true);
+  });
+
+  it('a between whose end is NaN means the same after it is saved as JSON', () => {
+    const filter: NumberFilterValue = { kind: 'number', op: 'between', value: 50, valueTo: Number.NaN };
+    const reloaded = JSON.parse(JSON.stringify(filter)) as NumberFilterValue;
+    expect([10, 50, 60].filter((n) => matchNumber(n, filter))).toEqual([50, 60]);
+    expect([10, 50, 60].filter((n) => matchNumber(n, reloaded))).toEqual([50, 60]);
+  });
+
   it('isFilterEmpty is false when any condition is finished', () => {
     expect(isFilterEmpty({ kind: 'number', op: 'equals', join: 'and', more: [below50] })).toBe(false);
     expect(isFilterEmpty({ kind: 'text', op: 'contains', value: '', join: 'and', more: [{ op: 'notBlank' }] })).toBe(false);
