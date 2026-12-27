@@ -73,3 +73,10 @@ Rejected: `aggregate` per kind, which needs every value in an array and passes o
 Rejected: a new kind, `{ kind: 'multi' }` (breaks apps that switch over every kind, and older grids would show every row); two filters for one column id (every part of the grids expects one).
 
 **D24 — Each language joins two filter conditions itself** (user, 2026-12-27: "fix the translations"). `filterJoined(first, word, second)` replaces the spaces the grids put around "and" and "or", because Spanish changes the word before some sounds ("u hoy") and Arabic writes "and" without a space after it. It gets the word, so an app's own `filterAnd` or `filterOr` still shows.
+
+**D25 — Nine date presets, three offered by default** (user, 2026-12-27).
+- The grids' `dateFilterPresets` chooses which ones users see. The six new ones are off until an app asks for them: a server that doesn't know `lastMonth` would filter wrongly after an upgrade.
+- Every preset always matches, reads and stays in the menu while in use, so a saved view never filters by something nobody can see.
+- `last30Days` includes today, as `last7Days` does. `thisMonth`, `thisQuarter` and `thisYear` include the days still to come.
+- No week presets: the week starts on different days in different countries, and `Intl` doesn't say which in every browser.
+- The menu's order, its texts and which ops need a value are here, so the four editors and the chips can't differ.

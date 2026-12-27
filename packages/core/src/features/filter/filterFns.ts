@@ -4,6 +4,8 @@
  * tested, and so servers can mirror the same semantics.
  */
 
+import type { GridLocale } from '../i18n/locales/en.js';
+
 /** How the conditions of one filter are joined. */
 export type FilterJoin = 'and' | 'or';
 
@@ -54,7 +56,19 @@ export interface NumberFilterValue extends NumberFilterCondition {
   more?: NumberFilterCondition[];
 }
 
-export type DateFilterOp = 'on' | 'before' | 'after' | 'between' | 'today' | 'last7Days' | 'thisMonth' | 'blank' | 'notBlank';
+/** Date filters that need no value. They are worked out from the current day each time. */
+export type DateFilterPreset =
+  | 'today'
+  | 'yesterday'
+  | 'last7Days'
+  | 'last30Days'
+  | 'thisMonth'
+  | 'lastMonth'
+  | 'thisQuarter'
+  | 'thisYear'
+  | 'lastYear';
+
+export type DateFilterOp = 'on' | 'before' | 'after' | 'between' | DateFilterPreset | 'blank' | 'notBlank';
 
 export interface DateFilterCondition {
   op: DateFilterOp;
@@ -95,7 +109,23 @@ const NEEDS_VALUE: { [K in JoinedFilterValue['kind']]: Record<Extract<JoinedFilt
     blank: false,
     notBlank: false,
   },
-  date: { on: true, before: true, after: true, between: true, today: false, last7Days: false, thisMonth: false, blank: false, notBlank: false },
+  date: {
+    on: true,
+    before: true,
+    after: true,
+    between: true,
+    today: false,
+    yesterday: false,
+    last7Days: false,
+    last30Days: false,
+    thisMonth: false,
+    lastMonth: false,
+    thisQuarter: false,
+    thisYear: false,
+    lastYear: false,
+    blank: false,
+    notBlank: false,
+  },
 };
 
 /** Whether a condition of a filter with `more`, which may come from storage, is finished: a known op and a usable value. */
@@ -218,6 +248,12 @@ export function toDayKey(v: unknown): string | null {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+/** The day that many days before now. */
+const daysBefore = (now: Date, days: number) => toDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)) as string;
+
+/** A day's quarter, such as `2026-2`: the third one, counted from 0. */
+const quarterOf = (day: string) => `${day.slice(0, 4)}-${Math.floor((Number(day.slice(5, 7)) - 1) / 3)}`;
+
 export function matchDate(cellValue: unknown, filter: DateFilterValue, now: Date = new Date()): boolean {
   return matchConditions(filter, (condition) => matchDateCondition(cellValue, condition, now));
 }
@@ -232,13 +268,23 @@ function matchDateCondition(cellValue: unknown, filter: DateFilterCondition, now
       return day !== null;
     case 'today':
       return day === today;
-    case 'last7Days': {
-      const from = new Date(now);
-      from.setDate(from.getDate() - 6);
-      return day !== null && day >= (toDayKey(from) as string) && day <= today;
-    }
+    case 'yesterday':
+      return day === daysBefore(now, 1);
+    case 'last7Days':
+      return day !== null && day >= daysBefore(now, 6) && day <= today;
+    case 'last30Days':
+      return day !== null && day >= daysBefore(now, 29) && day <= today;
     case 'thisMonth':
       return day !== null && day.slice(0, 7) === today.slice(0, 7);
+    case 'lastMonth':
+      // Day 0 is the last day of the month before.
+      return day !== null && day.slice(0, 7) === daysBefore(now, now.getDate()).slice(0, 7);
+    case 'thisQuarter':
+      return day !== null && quarterOf(day) === quarterOf(today);
+    case 'thisYear':
+      return day !== null && day.slice(0, 4) === today.slice(0, 4);
+    case 'lastYear':
+      return day !== null && Number(day.slice(0, 4)) === now.getFullYear() - 1;
     default:
       break;
   }
@@ -261,6 +307,43 @@ function matchDateCondition(cellValue: unknown, filter: DateFilterCondition, now
       return true;
   }
 }
+
+const DATE_OPS: readonly DateFilterOp[] = ['on', 'before', 'after', 'between'];
+
+const isDatePreset = (op: string): op is DateFilterPreset =>
+  Object.hasOwn(NEEDS_VALUE.date, op) && !NEEDS_VALUE.date[op as DateFilterOp] && op !== 'blank' && op !== 'notBlank';
+
+/** The presets a date filter offers: the app's own choice, without repeats and unknown ones, or the usual three. */
+export function datePresets(presets: readonly DateFilterPreset[] = ['today', 'last7Days', 'thisMonth']): DateFilterPreset[] {
+  return [...new Set(presets)].filter(isDatePreset);
+}
+
+/** The ops in a date filter's menu, in order. A preset in use is there even when it isn't offered. */
+export function dateFilterOps(presets: readonly DateFilterPreset[], current: DateFilterOp): DateFilterOp[] {
+  return [...new Set([...DATE_OPS, ...presets, ...(isDatePreset(current) ? [current] : []), 'blank', 'notBlank'] as const)];
+}
+
+/** Whether a date op is used with a date. */
+export const dateOpNeedsValue = (op: DateFilterOp): boolean => DATE_OPS.includes(op);
+
+/** The text of every date op. */
+export const dateFilterTexts = (t: GridLocale): Record<DateFilterOp, string> => ({
+  on: t.filterOn,
+  before: t.filterBefore,
+  after: t.filterAfter,
+  between: t.filterBetween,
+  today: t.filterToday,
+  yesterday: t.filterYesterday,
+  last7Days: t.filterLast7Days,
+  last30Days: t.filterLast30Days,
+  thisMonth: t.filterThisMonth,
+  lastMonth: t.filterLastMonth,
+  thisQuarter: t.filterThisQuarter,
+  thisYear: t.filterThisYear,
+  lastYear: t.filterLastYear,
+  blank: t.filterBlank,
+  notBlank: t.filterNotBlank,
+});
 
 export function matchSet(cellValue: unknown, filter: SetFilterValue): boolean {
   return filter.values.includes(toText(cellValue));
@@ -287,7 +370,7 @@ function isFirstEmpty(filter: JoinedFilterValue): boolean {
     case 'number':
       return filter.op !== 'blank' && filter.op !== 'notBlank' && (filter.value === undefined || Number.isNaN(filter.value));
     case 'date':
-      return !['today', 'last7Days', 'thisMonth', 'blank', 'notBlank'].includes(filter.op) && !filter.value;
+      return NEEDS_VALUE.date[filter.op] !== false && !filter.value;
   }
 }
 

@@ -87,6 +87,12 @@ export interface GridLocale {
   filterToday: string;
   filterLast7Days: string;
   filterThisMonth: string;
+  filterYesterday: string;
+  filterLast30Days: string;
+  filterLastMonth: string;
+  filterThisQuarter: string;
+  filterThisYear: string;
+  filterLastYear: string;
   filterValue: string;
   filterValueTo: string;
   filterOperator: string;
@@ -326,6 +332,12 @@ export const en: GridLocale = {
   filterToday: 'Today',
   filterLast7Days: 'Last 7 days',
   filterThisMonth: 'This month',
+  filterYesterday: 'Yesterday',
+  filterLast30Days: 'Last 30 days',
+  filterLastMonth: 'Last month',
+  filterThisQuarter: 'This quarter',
+  filterThisYear: 'This year',
+  filterLastYear: 'Last year',
   filterValue: 'Value',
   filterValueTo: 'To',
   filterOperator: 'Condition',
