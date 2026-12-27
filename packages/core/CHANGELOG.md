@@ -1,5 +1,13 @@
 # @gridwise/core
 
+## 0.10.0
+
+### Minor Changes
+
+- [#6](https://github.com/normanaranez/core-gridwise/pull/6) [`7490102`](https://github.com/normanaranez/core-gridwise/commit/749010203563abf7c5f9c965b2f8ed2fb59698bd) Thanks [@normanaranez](https://github.com/normanaranez)! - Export options: `ExportOptions` with `columns`, `csvDelimiter`, `csvDecimal` and `sheetName`, and the functions `mergeExportOptions`, `pickExportColumns`, `filterSelected`, `toSheetName` and `toExcelColumns`. `toCsvField`, `toCsv` and `exportCsv` take a CSV format, and `exportExcel` a sheet name. Call `toCsvField` in an arrow function when mapping (`row.map((v) => toCsvField(v))`), because its second parameter is now the format.
+  
+  Fixed: Excel files show the time of dates that have one, instead of only the day. A date without a time is one at local midnight.
+
 ## 0.9.0
 
 ### Minor Changes

@@ -80,3 +80,11 @@ Rejected: a new kind, `{ kind: 'multi' }` (breaks apps that switch over every ki
 - `last30Days` includes today, as `last7Days` does. `thisMonth`, `thisQuarter` and `thisYear` include the days still to come.
 - No week presets: the week starts on different days in different countries, and `Intl` doesn't say which in every browser.
 - The menu's order, its texts and which ops need a value are here, so the four editors and the chips can't differ.
+
+**D26 — Export options: columns, CSV format, sheet name and grid-wide defaults** (user, 2026-12-27).
+- Files stay as they were unless an option is set. The delimiter never follows the user's language: the same button would then write different files for two colleagues.
+- `mergeExportOptions` leaves out the defaults' `format` and `scope`, which only preselect the export menu. Otherwise "Export to CSV" in the cell menu could write an Excel file.
+- `exportable: false` wins over `columns`, so a list of ids can't leak a column the app keeps out of files. Unknown ids are skipped, because saved lists outlive columns.
+- `toSheetName` changes a name Excel doesn't accept instead of failing: names often come from a title or a date (`Q1/Q2`).
+- A date with a time shows both in Excel, in a column wide enough for it. It showed only the day.
+Rejected: putting these choices in the export menu; PDF, Excel colours and formulas, and group totals, until someone asks.

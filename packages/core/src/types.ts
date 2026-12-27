@@ -46,6 +46,32 @@ export type BivariantFn<TArgs extends unknown[], TReturn> = {
 /** A value written to one cell of a CSV or Excel export. */
 export type ExportCellValue = string | number | boolean | Date | null;
 
+/** File format of an export. */
+export type ExportFormat = 'csv' | 'xlsx';
+
+/** Which rows an export includes: the selected rows, the rows loaded so far, or every row. */
+export type ExportScope = 'selected' | 'loaded' | 'all';
+
+/** What to export and how to write the file. */
+export interface ExportOptions {
+  /** File format. */
+  format: ExportFormat;
+  /** Which rows to export. Default: `'all'` for client data, `'loaded'` for server data. */
+  scope?: ExportScope;
+  /** File name without the extension. @default 'export' */
+  fileName?: string;
+  /** Whether the file starts with the column headers. @default true */
+  includeHeaders?: boolean;
+  /** Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. */
+  columns?: string[];
+  /** What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. @default ',' */
+  csvDelimiter?: ',' | ';' | '\t';
+  /** Decimal separator of the numbers in a CSV file. @default '.' */
+  csvDecimal?: '.' | ',';
+  /** Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. @default 'Sheet1' */
+  sheetName?: string;
+}
+
 /** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`; `min` and `max` also take dates. */
 export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
 
