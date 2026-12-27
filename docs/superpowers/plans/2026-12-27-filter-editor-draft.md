@@ -20,7 +20,7 @@
 
 - State: `draft: { value: ColumnFilterValue | undefined; sent: string } | null`, where `sent` is the key of the filter sent to the grid.
 - `keyOf(v) = v && !isFilterEmpty(v) ? stableStringify(v) : ''`.
-- On an edit: store the draft; call `setColumnFilter` only if `keyOf(v)` differs from the key of the current filter.
+- On an edit: store the draft; call `setColumnFilter` only if `keyOf(v)` differs from what was sent last (`draft.sent`, or without a draft the key of the current filter). An app may not have applied the last change yet.
 - When the key of the column's filter **changes** and the new key isn't `draft.sent`, drop the draft. (Compare on change, not on every render, so an app that applies its `config` prop later doesn't lose the draft.)
 - When the new prop `active` (default `true`) is false, drop the draft. "Clear filter" drops it too.
 - Editors get `draft ? draft.value : value`. "Clear filter" is enabled when there is a filter, as today.
