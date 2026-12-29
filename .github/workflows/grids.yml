@@ -1,5 +1,5 @@
 name: Test the grids
-# Tests all four grid packages against this commit's core, before it is released. Runs only by hand, and publishes nothing.
+# Tests all five grid packages against this commit's core, before it is released. Runs only by hand, and publishes nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -49,6 +49,14 @@ jobs:
               pnpm test
               pnpm size
               pnpm check:pack
+          - grid: solid
+            checks: |
+              pnpm check:drift
+              pnpm lint
+              pnpm typecheck
+              pnpm build
+              pnpm test
+              pnpm --filter @gridwise/solid size
     steps:
       - uses: actions/checkout@v7
         with: { path: core-gridwise }
