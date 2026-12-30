@@ -1,6 +1,6 @@
 /**
- * @gridwise/core — the framework-free logic shared by @gridwise/react, @gridwise/vue, @gridwise/svelte and
- * @gridwise/angular. Apps use those packages, not this one: anything here may change in a minor release.
+ * @gridwise/core — the framework-free logic shared by @gridwise/react, @gridwise/vue, @gridwise/svelte,
+ * @gridwise/angular and @gridwise/solid. Apps use those packages, not this one: anything here may change in a minor release.
  */
 export * from './components/Sidebar/sidebarTabs.js';
 export * from './core/columnTree.js';

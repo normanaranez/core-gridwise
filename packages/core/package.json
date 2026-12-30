@@ -1,7 +1,7 @@
 {
   "name": "@gridwise/core",
   "version": "0.10.0",
-  "description": "Framework-free logic shared by the GridWise data grids for React, Vue, Svelte and Angular",
+  "description": "Framework-free logic shared by the GridWise data grids for React, Vue, Svelte, Angular and Solid",
   "keywords": [
     "gridwise",
     "datagrid",
