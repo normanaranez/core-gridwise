@@ -10,6 +10,7 @@ The framework-free logic behind the GridWise data grids: filtering, tree data, s
 | Vue | [`@gridwise/vue`](https://github.com/normanaranez/vue-gridwise) |
 | Svelte | [`@gridwise/svelte`](https://github.com/normanaranez/svelte-gridwise) |
 | Angular | [`@gridwise/angular`](https://github.com/normanaranez/angular-gridwise) |
+| Solid | [`@gridwise/solid`](https://github.com/normanaranez/solid-gridwise) |
 
 Its exports are internal to those packages and can change in any minor release. Everything meant for apps is exported by the grid packages.
 
