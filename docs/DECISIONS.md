@@ -88,3 +88,7 @@ Rejected: a new kind, `{ kind: 'multi' }` (breaks apps that switch over every ki
 - `toSheetName` changes a name Excel doesn't accept instead of failing: names often come from a title or a date (`Q1/Q2`).
 - A date with a time shows both in Excel, in a column wide enough for it. It showed only the day.
 Rejected: putting these choices in the export menu; PDF, Excel colours and formulas, and group totals, until someone asks.
+
+**D27 — Muted text in the default theme meets WCAG AA on every row state** (user, 2026-12-30).
+- `#64748b` had 4.34:1 on a hovered row and 3.99:1 on a selected one; `#9ca3af` had 4.08:1 on a selected row in dark mode. They are now `#5a697f` and `#a8afbb`, and `themeContrast.test.ts` checks every surface.
+- The Ant Design, Bootstrap and Chakra themes keep their design systems' own greys, some of which are below 4.5:1. They exist to match apps that use those colours.

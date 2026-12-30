@@ -1,5 +1,11 @@
 # @gridwise/core
 
+## 0.10.1
+
+### Patch Changes
+
+- [#9](https://github.com/normanaranez/core-gridwise/pull/9) [`8894431`](https://github.com/normanaranez/core-gridwise/commit/8894431c42b7ddbbcc8f56087f56da5aaafca79e) Thanks [@normanaranez](https://github.com/normanaranez)! - Muted text in the default theme (row counts, group counts, placeholders) is slightly stronger, so it is readable on hovered and selected rows: at least 4.5:1, as WCAG AA asks. `--dg-text-muted` is now `#5a697f` in light mode and `#a8afbb` in dark mode.
+
 ## 0.10.0
 
 ### Minor Changes
